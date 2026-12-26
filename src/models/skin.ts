@@ -151,7 +151,7 @@ export class Skin {
       streak: (u, y) => n1(u * 512, y * 3.2) * 0.6 + n2(u * 512, y * 6) * 0.4,
       cloud: (u, y) => n3(u * 512, y * 14) * 0.6 + n4(u * 512, y * 14) * 0.4,
     };
-    const nd = new Uint8Array(w * h * 4), rd = new Uint8Array(w * h * 4), d = C.data;
+    const nd = new Uint8Array(w * h * 4), rd = new Uint8Array((w >> 1) * (h >> 1) * 4), d = C.data;
     for (let j = 0; j < h; j++) {
       const y = this.y1 - ((j + 0.5) / h) * (this.y1 - this.y0), up = Math.max(0, j - 1) * w, dn = Math.min(h - 1, j + 1) * w, row = j * w;
       for (let i = 0; i < w; i++) {
