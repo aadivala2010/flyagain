@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Fly Again</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+    <div id="scrim"></div>
+    <svg id="marks" aria-hidden="true"></svg>
+    <main id="copy"></main>
+    <div id="progress" aria-hidden="true"></div>
+    <div id="loader" role="status" aria-label="Loading">
+      <div class="track"><div class="bar"></div>
+        <svg class="ship" viewBox="0 0 120 24"><path d="M2 6 14 2v20L2 18M14 5h64v14H14M78 4h14c12 0 20 4 26 8-6 4-14 8-26 8H78M40 5v14M56 5v14" /></svg>
+      </div>
+    </div>
+    <div id="fps" hidden></div>
+    <div id="spacer"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
