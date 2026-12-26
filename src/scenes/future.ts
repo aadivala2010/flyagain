@@ -63,7 +63,7 @@ export function futureScene(start: number): Example {
   b.root.position.copy(S);
   b.root.rotation.y = 0.5;
   group.add(b.root);
-  const C = S.clone().add(new THREE.Vector3(0, 230, 0)), base = import.meta.env.BASE_URL;
+  const C = S.clone().add(new THREE.Vector3(0, 134, 0)), base = import.meta.env.BASE_URL;
   const earth = new Globe(`${base}textures/earth.webp`, 27, 0.985, 0.55, 0, 1.5), moon = new Globe(`${base}textures/moon.webp`, 7.4, 0.97, 0, 0, 1.35), mars = new Globe(`${base}textures/mars.webp`, 10, 0, 0.0, 0.2, 1.35);
   const E = C.clone().add(new THREE.Vector3(-20, -36, 0)), L = C.clone().add(new THREE.Vector3(4.6, 0.8, 8)), M = C.clone().add(new THREE.Vector3(-6, 36, 0));
   earth.mesh.position.copy(E); moon.mesh.position.copy(L); mars.mesh.position.copy(M);
@@ -86,15 +86,15 @@ export function futureScene(start: number): Example {
     keys: [
       { at: start + 0.2, t: xyz(S, 0, 30), d: 100, az: 30, el: 8, shift: [0.1, 0], flow: true },
       ...still(start, 0.98, 1.7, { t: xyz(S, 0, 28), d: 142, az: 14, el: 3, shift: [0.1, 0] }),
-      { at: start + 2.02, t: xyz(S, 0, 150), d: 200, az: 6, el: 0, shift: [0.12, 0], flow: true },
+      { at: start + 2.0, t: xyz(S, 0, 80), d: 200, az: 6, el: 0, shift: [0.12, 0], flow: true },
       ...still(start, 2.38, 2.76, { t: xyz(C, 0, 0), d: 212, az: 0, el: 0, shift: [0.13, 0] }),
     ],
     light: (t, p, d) => { p.copy(S).add(new THREE.Vector3(0, 28, 0)); d.set(-0.9, 0.4, 0.3); return { power: 1.6 * lights(t), radius: 46 }; },
     thread: (t) => ({ from: toMoon, b: ramp(2.04, 2.34, t), homeAt: 0.5, dash: 40, duty: 0.56, width: 2.2, opacity: ramp(2.0, 2.06, t) }),
     update(t) {
       const draw = lin(0.02, 0.62, t);
-      b.sheet.set(ramp(0, 1, draw) * 0.35 + draw * 0.65, 0, 1 - ramp(1.82, 2.02, t));
-      const on = ramp(1.86, 2.16, t) * lights(t);
+      b.sheet.set(ramp(0, 1, draw) * 0.35 + draw * 0.65, 0, 1 - ramp(1.9, 2.12, t));
+      const on = ramp(1.72, 1.92, t) * lights(t);
       for (const g of [earth, moon, mars]) { g.light.value = on; g.mesh.visible = on > 0.002; }
       second.set(ramp(2.1, 2.38, t), lights(t), 1);
     },

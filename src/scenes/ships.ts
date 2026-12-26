@@ -41,7 +41,7 @@ export function newGlennScene(start: number): Example {
       { at: start + 0.2, t: xyz(S, 0, 32), d: 104, az: -36, el: 9, shift: [0.13, 0], flow: true },
       ...still(start, 0.98, 1.7, { t: xyz(S, 0, 30.5), d: 152, az: -20, el: 3, shift: [0.13, 0] }),
       ...follow(start, [1.83, 1.91, 1.99, 2.07, 2.15, 2.24], (t) => ({ t: xyz(f.at(t, at), 0, lerp(30, 19, ramp(1.95, 2.24, t))), d: lerp(170, 178, ramp(1.8, 2.2, t)), az: lerp(-16, -4, ramp(1.8, 2.24, t)), el: lerp(0, 8, ramp(2, 2.24, t)), shift: [0.13, 0] })),
-      ...still(start, 2.41, 2.76, { t: [S.x + LAND + 2, DECK + 14, 0], d: 150, az: 6, el: 10, shift: [0.13, 0] }),
+      ...still(start, 2.41, 2.76, { t: [S.x + LAND, DECK + 14, 0], d: 152, az: 6, el: 10, shift: [0.15, 0] }),
     ],
     light: (t, p, d) => { b.get('booster').getWorldPosition(p).add(v.set(0, 24, 0)); d.set(-0.8, 0.55, 0.5); return { power: 1.7 * lights(t), radius: 62 }; },
     scrim: (t) => ramp(2.05, 2.3, t),
@@ -83,7 +83,7 @@ export function longMarchScene(start: number): Example {
 
   const deck = new THREE.Group(), YAW = -0.42;
   deck.add(landingShip(150, 52, false));
-  deck.children[0].position.x = 10;
+  deck.children[0].position.x = 25;
   deck.add(cableFrame(38, FRAME));
   deck.scale.setScalar(k);
   deck.position.set(S.x + LAND, DECK, 0);
@@ -110,12 +110,12 @@ export function longMarchScene(start: number): Example {
   return {
     group, sheets: [b.sheet], from: start - 0.03, to: start + 2.96,
     axis: axisLine(S, -8, 70.2 * k + 7),
-    anchors: { column: [0.785, 0.81], rise: [0, 0.04], point: (n, o) => point[n](o) },
+    anchors: { column: [0.785, 0.845], rise: [0, 0.03], point: (n, o) => point[n](o) },
     keys: [
       { at: start + 0.2, t: xyz(S, 0, 32), d: 104, az: 34, el: 8, shift: [0.13, 0], flow: true },
       ...still(start, 0.98, 1.7, { t: xyz(S, 0, 30), d: 152, az: 16, el: 3, shift: [0.13, 0] }),
       ...follow(start, [1.83, 1.91, 1.99, 2.07, 2.15, 2.24], (t) => ({ t: xyz(f.at(t, at), 0, lerp(30, 22, ramp(1.95, 2.24, t))), d: lerp(170, 160, ramp(1.8, 2.2, t)), az: lerp(14, 6, ramp(1.8, 2.24, t)), el: lerp(0, 9, ramp(2, 2.24, t)), shift: [0.13, 0] })),
-      ...still(start, 2.42, 2.76, { t: [S.x + LAND + 4, DECK + 24, 0], d: 138, az: 4, el: 13, shift: [0.13, 0] }),
+      ...still(start, 2.42, 2.76, { t: [S.x + LAND, DECK + 23, 0], d: 150, az: 4, el: 13, shift: [0.155, 0] }),
     ],
     light: (t, p, d) => { b.get('booster').getWorldPosition(p).add(v.set(0, 24, 0)); d.set(-0.75, 0.6, 0.55); return { power: 1.7 * lights(t), radius: 62 }; },
     scrim: (t) => ramp(2.05, 2.3, t),

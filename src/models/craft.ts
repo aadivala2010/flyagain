@@ -51,6 +51,7 @@ function make() {
     const row = Math.floor(y / 32), ox = (x + (row % 2) * 16) % 32, oy = y % 32;
     return ox < 2 || oy < 2 ? -0.3 : hTile(Math.floor((x + (row % 2) * 16) / 32), row) * 0.06;
   }, (x, y) => 0.75 + hTile(x >> 5, y >> 5) * 0.25, 1.6);
+  const bell = bellSurface();
   const S = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial(o);
   return {
     white: new THREE.MeshPhysicalMaterial({ color: 0xd9dbde, roughness: 0.55, clearcoat: 1, clearcoatRoughness: 0.14, ...panels }),
@@ -63,7 +64,16 @@ function make() {
     dark: S({ color: 0x34373c, metalness: 0.7, roughness: 0.5 }),
     bell: S({ color: 0x74716f, metalness: 1, roughness: 0.34, side: THREE.DoubleSide }),
     quietMetal: S({ name: 'quiet', color: 0x80858c, metalness: 1, roughness: 0.42 }),
-    quietBell: S({ name: 'quiet-bell', color: 0x74716f, metalness: 1, roughness: 0.34, side: THREE.DoubleSide }),
+    quietBell: S({ name: 'quiet-bell', metalness: 0.95, roughness: 0.33, side: THREE.DoubleSide, map: bell.map }),
+    quietTubes: S({ name: 'quiet-tubes', metalness: 0.95, roughness: 0.4, side: THREE.DoubleSide, map: bell.map, normalMap: bell.normalMap }),
+    quietDark: S({ name: 'quiet-dark', color: 0x2b2d31, metalness: 0.75, roughness: 0.46 }),
+    quietSoot: S({ name: 'quiet-soot', color: 0x111010, metalness: 0.25, roughness: 0.78, side: THREE.DoubleSide }),
+    quietWhite: S({ name: 'quiet-white', color: 0xc9ccd0, roughness: 0.5 }),
+    quietBlack: S({ name: 'quiet-black', color: 0x0d0e10, roughness: 0.55 }),
+    quietCopper: S({ name: 'quiet-copper', color: 0x9a6a4a, metalness: 1, roughness: 0.36 }),
+    quietNiobium: S({ name: 'quiet-niobium', color: 0x4c4744, metalness: 0.85, roughness: 0.44, side: THREE.DoubleSide }),
+    titanium: S({ color: 0x8d8983, metalness: 0.9, roughness: 0.42 }),
+    cork: S({ color: 0x6b5a4a, roughness: 0.86, ...panels }),
     blue: S({ color: 0x1b3f8f, roughness: 0.5 }),
     red: S({ color: 0x9e1f1a, roughness: 0.45 }),
     glass: S({ color: 0x07090c, roughness: 0.06, metalness: 0.4 }),
@@ -71,6 +81,17 @@ function make() {
     hull: S({ color: 0x4a525d, roughness: 0.55, metalness: 0.2 }),
     truss: S({ color: 0x8a9099, metalness: 0.55, roughness: 0.5 }),
   };
+}
+/** Engine bell: fine cooling tubes, bright near the throat and sooty at the rim. */
+function bellSurface() {
+  const { normalMap } = surface(512, 32, [1, 1], (x) => ((x % 4) < 2 ? 0.12 : 0), () => 0.5, 1.4), n = valueNoise(20, 64, 128, 31), h = 128, w = 64, d = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const v = y / h, k = (y * w + x) * 4, heat = Math.exp(-(((v - 0.2) / 0.13) ** 2)), dark = 1 - 0.62 * Math.pow(v, 1.6) - 0.2 * n(x, y);
+    d[k] = (176 + heat * 14) * dark; d[k + 1] = (172 - heat * 4) * dark; d[k + 2] = (168 - heat * 26) * dark; d[k + 3] = 255;
+  }
+  const map = new THREE.DataTexture(d, w, h, THREE.RGBAFormat);
+  map.wrapS = THREE.RepeatWrapping; map.colorSpace = THREE.SRGBColorSpace; map.magFilter = THREE.LinearFilter; map.minFilter = THREE.LinearMipmapLinearFilter; map.generateMipmaps = true; map.needsUpdate = true;
+  return { map, normalMap };
 }
 const hTile = (x: number, y: number) => { const s = Math.sin(x * 12.9 + y * 78.2) * 43758.5; return s - Math.floor(s); };
 export const mats = () => (cached ??= make());

@@ -10,7 +10,7 @@ import { SITE } from './world';
 
 const LENGTH = 3.5;
 /** Turned so the bare steel faces us and the black heat tiles wrap round the far side. */
-const YAW = 2.1;
+const YAW = 0.44;
 /** Heights on the vehicle, metres: catch pins, bottom of the ship, middle of the ship, ship's catch points. */
 const PINS = 63.6, MIDDLE = 98, GRIP = 105;
 

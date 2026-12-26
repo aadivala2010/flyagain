@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import './style.css';
 import { Blueprint } from './engine/blueprint';
 import { CameraTrack } from './engine/camera';
-import { clamp, lerp, ramp } from './engine/math';
+import { clamp, lerp, pulse, ramp } from './engine/math';
 import { Overlay } from './engine/overlay';
 import { bakeSmoke } from './engine/smoke';
 import { QualityMonitor, Stage, TIERS } from './engine/stage';
@@ -40,24 +40,26 @@ const loaded = async (p: number) => {
 
 async function start() {
   await loaded(0.02);
-  const fonts = document.fonts.load('200 100px Geist').then(() => document.fonts.ready);
+  // The rockets carry painted lettering, so the typeface has to be there first.
+  await document.fonts.load('200 100px Geist');
+  await document.fonts.ready;
   const stage = new Stage(document.getElementById('stage') as HTMLCanvasElement);
   await loaded(0.15);
   bakeSmoke(stage.renderer);
   await loaded(0.22);
 
   // ---- Models ----
-  const skipEdges = (m: THREE.Mesh) => (m.material as THREE.Material).name === 'ribs';
+  const skipEdges = (m: THREE.Mesh) => (m.material as THREE.Material).name.startsWith('quiet');
   const rocket = buildGeneric();
   await loaded(0.36);
   const sheet = new Blueprint(rocket.root, GENERIC.nozzle, GENERIC.top);
   sheet.add(rocket.lower, { ink: rocket.ink.lower, skipEdges });
-  sheet.add(rocket.upper, { ink: rocket.ink.upper });
+  sheet.add(rocket.upper, { ink: rocket.ink.upper, skipEdges });
   await loaded(0.46);
   const ghost = buildGeneric();
   const lines = new Blueprint(ghost.root, GENERIC.nozzle, GENERIC.top);
   lines.add(ghost.lower, { ink: ghost.ink.lower, skipEdges });
-  lines.add(ghost.upper, { ink: ghost.ink.upper });
+  lines.add(ghost.upper, { ink: ghost.ink.upper, skipEdges });
   await loaded(0.56);
   const shuttle = await loadShuttle(`${import.meta.env.BASE_URL}models/shuttle.glb`);
   await loaded(0.68);
@@ -89,7 +91,6 @@ async function start() {
   stage.scene.add(rocket.root, ghost.root, shuttle.root, thread.group, loops.group, ...rigs.map((r) => r.group));
   stage.onTier = (d) => rigs.forEach((r) => r.setSmoke?.(d));
 
-  await fonts;
   const track = new CameraTrack([...cameraKeys, ...chapterKeys, ...Object.values(examples).flatMap((e) => e.keys)]);
   const overlay = new Overlay({ problem: s3.anchors, shuttle: s5.anchors, ...Object.fromEntries(Object.entries(examples).map(([k, e]) => [k, e.anchors])) }, chapterStarts, filmLength);
 
@@ -132,6 +133,11 @@ async function start() {
     stage.scene.environmentIntensity = room;
     let shade = 0;
     for (const r of rigs) if (r.group.visible && r.scrim) shade = Math.max(shade, r.scrim(pos));
+    // As a scene leaves, keep whatever passes behind the words black until they have gone.
+    for (const s of scenes) if (content[s.id].kind === 'example') {
+      const end = s.start + s.length;
+      if (pos > end - 0.25 && pos < end + 0.02) shade = Math.max(shade * (1 - ramp(end - 0.1, end - 0.04, pos)), pulse(end - 0.25, end - 0.18, end - 0.09, end + 0.02, pos));
+    }
     scrim.style.opacity = shade.toFixed(3);
     overlay.update(pos, stage.camera, w, h);
     stage.render();
