@@ -5,7 +5,7 @@ import { Plume } from '../engine/plume';
 import { longMarch, newGlenn, swing } from '../models/boosters';
 import { beam, build } from '../models/craft';
 import { cableFrame, landingShip } from '../models/places';
-import { EARLY, Flight, axisLine, dust, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
+import { EARLY, Flight, LaunchPad, axisLine, dust, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
 import { SEA, SITE } from './world';
 
 /** New Glenn: down onto the deck of a ship. */
@@ -22,13 +22,15 @@ export function newGlennScene(start: number): Example {
   kick.mesh.position.set(0, 53.4, 0);
   b.get('booster').add(jet.mesh);
   b.get('upper').add(kick.mesh);
+  jet.u.uGround.value = DECK;
   const ship = landingShip(116, 46);
   ship.scale.setScalar(k);
   ship.position.set(S.x + LAND - Math.cos(0.85) * 6 * k, DECK, -Math.sin(0.85) * 6 * k);
   ship.rotation.y = -0.85;
   const sea = seaAt(S.x + LAND, 120);
   const blast = dust(80, new THREE.Vector3(S.x + LAND, DECK, 0), 2.24, 40, 13, 0.4);
-  group.add(ship, sea.mesh, blast.mesh);
+  const pad = new LaunchPad(S, 0x7cc4ff);
+  group.add(ship, sea.mesh, blast.mesh, pad.group);
   const at = new THREE.Vector3(), up = new THREE.Vector3(), v = new THREE.Vector3();
   const point: Record<string, (o: THREE.Vector3) => THREE.Vector3> = {
     upper: on(b, 'upper', 3.5, 80, 0), booster: on(b, 'booster', 3.5, 34, 0), engine: on(b, 'booster', 3.2, -0.6, 0), ship: (o) => ship.localToWorld(o.set(50, -2.5, 8)),
@@ -40,13 +42,15 @@ export function newGlennScene(start: number): Example {
     keys: [
       { at: start + 0.1, t: xyz(S, 0, 32), d: 104, az: -36, el: 9, shift: [0.13, 0], flow: true },
       ...still(start, 0.98, 1.7, { t: xyz(S, 0, 30.5), d: 152, az: -20, el: 3, shift: [0.13, 0] }),
-      ...follow(start, [1.83, 1.91, 1.99, 2.07, 2.15, 2.24], (t) => ({ t: xyz(f.at(t, at), 0, lerp(30, 19, ramp(1.95, 2.24, t))), d: lerp(170, 178, ramp(1.8, 2.2, t)), az: lerp(-16, -4, ramp(1.8, 2.24, t)), el: lerp(0, 8, ramp(2, 2.24, t)), shift: [0.13, 0] })),
+      ...follow(start, [1.83, 1.91, 1.99, 2.06], (t) => ({ t: xyz(f.at(t, at), 0, lerp(30, 19, ramp(1.95, 2.24, t))), d: lerp(170, 178, ramp(1.8, 2.2, t)), az: lerp(-16, -4, ramp(1.8, 2.24, t)), el: lerp(0, 8, ramp(2, 2.24, t)), shift: [0.13, 0] })),
+      // Low over the deck as the legs swing out and it settles
+      ...follow(start, [2.19, 2.28], (t) => ({ t: xyz(f.at(t, at), 0, 13), d: lerp(100, 88, ramp(2.19, 2.28, t)), az: lerp(-22, -12, ramp(2.19, 2.28, t)), el: 17, shift: [0.15, 0] })),
       ...still(start, 2.41, 2.76, { t: [S.x + LAND, DECK + 14, 0], d: 152, az: 6, el: 10, shift: [0.15, 0] }),
     ],
     light: (t, p, d) => { b.get('booster').getWorldPosition(p).add(v.set(0, 24, 0)); d.set(-0.8, 0.55, 0.5); return { power: 1.7 * lights(t), radius: 62 }; },
     scrim: (t) => ramp(2.05, 2.3, t),
     thread: (t) => f.drawn(t, true),
-    setSmoke: (d) => { blast.density = Math.max(0.6, d); },
+    setSmoke: (d) => { blast.density = pad.smoke.density = Math.max(0.6, d); },
     update(t) {
       reveal(b, t);
       f.at(t, at);
@@ -57,6 +61,7 @@ export function newGlennScene(start: number): Example {
       const go = ramp(1.705, 1.735, t) * (1 - ramp(SEP - 0.04, SEP - 0.015, t)), brake = ramp(2.17, 2.21, t) * (1 - ramp(2.365, 2.392, t));
       jet.set(go + brake * 0.8, 0.55 + 0.45 * go, t * 6);
       kick.set(0.9 * ramp(SEP + 0.015, SEP + 0.04, t) * (1 - ramp(SEP + 0.12, SEP + 0.19, t)), 1, t * 6);
+      pad.update(t, at.y - S.y, go);
       swing(b.get, 'leg', 6, -2.2 * ramp(2.24, 2.33, t));
       ship.visible = t > 1.98;
       tide(sea, t);
@@ -101,7 +106,8 @@ export function longMarchScene(start: number): Example {
   const sea = seaAt(S.x + LAND, 130);
   const blast = dust(70, new THREE.Vector3(S.x + LAND, DECK, 0), 2.24, 34, 12, 0.34);
   blast.u.uFireColor.value.set(0xffa455);
-  group.add(deck, sea.mesh, blast.mesh);
+  const pad = new LaunchPad(S, 0xffa455);
+  group.add(deck, sea.mesh, blast.mesh, pad.group);
   const at = new THREE.Vector3(), up = new THREE.Vector3(), v = new THREE.Vector3(), a = new THREE.Vector3(), e = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
   const point: Record<string, (o: THREE.Vector3) => THREE.Vector3> = {
     upper: on(b, 'upper', 2.6, 60, 0), hook: on(b, 'booster', 2.7, 37.4, 0), base: on(b, 'booster', 2.6, 1.4, 0), booster: on(b, 'booster', 2.5, 20, 0),
@@ -120,7 +126,7 @@ export function longMarchScene(start: number): Example {
     light: (t, p, d) => { b.get('booster').getWorldPosition(p).add(v.set(0, 24, 0)); d.set(-0.75, 0.6, 0.55); return { power: 1.7 * lights(t), radius: 62 }; },
     scrim: (t) => ramp(2.05, 2.3, t),
     thread: (t) => f.drawn(t, true),
-    setSmoke: (d) => { blast.density = Math.max(0.6, d); },
+    setSmoke: (d) => { blast.density = pad.smoke.density = Math.max(0.6, d); },
     update(t) {
       reveal(b, t);
       f.at(t, at);
@@ -131,6 +137,7 @@ export function longMarchScene(start: number): Example {
       const go = ramp(1.705, 1.735, t) * (1 - ramp(SEP - 0.04, SEP - 0.015, t)), brake = ramp(2.17, 2.21, t) * (1 - ramp(2.365, 2.395, t));
       jet.set(go + brake * 0.8, 0.5 + 0.5 * go, t * 6);
       kick.set(0.9 * ramp(SEP + 0.015, SEP + 0.04, t) * (1 - ramp(SEP + 0.12, SEP + 0.19, t)), 1, t * 6);
+      pad.update(t, at.y - S.y, go);
       swing(b.get, 'hook', 4, -1.06 * ramp(2.1, 2.22, t));
       // The hooks take the cables down with them for the last part of the drop.
       const tip = (at.y - DECK) / k + HOOK, y = clamp(tip, 0, FRAME), gap = lerp(12.5, REACH, ramp(2.12, 2.3, t)), h = 19;

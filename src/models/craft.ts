@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Blueprint, type Part } from '../engine/blueprint';
+import { fireLit } from '../engine/fire';
 import { Kit, bell, lathe, place, surface, valueNoise } from './kit';
 
 /**
@@ -94,7 +95,10 @@ function bellSurface() {
   return { map, normalMap };
 }
 const hTile = (x: number, y: number) => { const s = Math.sin(x * 12.9 + y * 78.2) * 43758.5; return s - Math.floor(s); };
-export const mats = () => (cached ??= make());
+export const mats = () => {
+  if (!cached) { cached = make(); Object.values(cached).forEach(fireLit); }
+  return cached;
+};
 
 /** One engine: bell below y, short chamber above it. */
 export function engine(k: Kit, x: number, y: number, z: number, exit: number, len: number, quiet = false, seg = 36) {

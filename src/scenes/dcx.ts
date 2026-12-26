@@ -19,7 +19,6 @@ export function dcxScene(start: number): Example {
   const pool = new Pool(1600);
   pool.mesh.position.set(S.x, S.y, S.z);
   pool.u.uRadius.value = 62;
-  pool.u.uFireColor.value.set(0xa9b8ff);
   const jets = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, z]) => {
     const p = new Plume('hydrogen', 0.42, 6.5);
     p.mesh.position.set(x * 0.86, -0.6, z * 0.86);
@@ -57,7 +56,6 @@ export function dcxScene(start: number): Example {
       pool.u.uCentre.value.set(S.x + LAND * ramp(1.72, 2.2, t) * 0.55, 0);
       pool.u.uLight.value = ramp(0.5, 0.95, t) * lights(t);
       pool.mesh.visible = t > 0.5; // its floor is solid black: keep it out of the last scene
-      pool.u.uFire.value = 0;
       for (const [s, x] of [[lift, 0], [land, LAND]] as const) {
         s.u.uFire.value.set(S.x + x, S.y + 6, 0);
         s.u.uFireColor.value.set(0x9fb2ff);

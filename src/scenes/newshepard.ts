@@ -5,7 +5,7 @@ import { Plume } from '../engine/plume';
 import { newShepard, swing } from '../models/boosters';
 import { build } from '../models/craft';
 import { parachute } from '../models/places';
-import { EARLY, Flight, axisLine, dust, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
+import { EARLY, Flight, LaunchPad, axisLine, dust, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
 import { SITE } from './world';
 
 /** New Shepard: straight up, capsule and booster part, both come home their own way. */
@@ -21,7 +21,6 @@ export function newShepardScene(start: number): Example {
   pool.mesh.position.set(S.x, DECK, 0);
   pool.u.uCentre.value.set(S.x + 22, 0);
   pool.u.uRadius.value = 58;
-  pool.u.uFireColor.value.set(0xa9b8ff);
   const jet = new Plume('hydrogen', 0.62, 13);
   jet.mesh.position.set(0, 0.05, 0);
   b.get('booster').add(jet.mesh);
@@ -33,7 +32,8 @@ export function newShepardScene(start: number): Example {
     b.get('upper').add(c.group);
     return c;
   });
-  group.add(pool.mesh, land.mesh);
+  const pad = new LaunchPad(S, 0xa9b8ff);
+  group.add(pool.mesh, land.mesh, pad.group);
   const at = new THREE.Vector3(), cap = new THREE.Vector3(), sepAt = f.at(SEP, new THREE.Vector3());
   const CAP = new THREE.Vector3(S.x + 46, DECK + 40, -22);
   const point: Record<string, (o: THREE.Vector3) => THREE.Vector3> = {
@@ -52,7 +52,7 @@ export function newShepardScene(start: number): Example {
     light: (t, p, d) => { b.get('booster').getWorldPosition(p).add(new THREE.Vector3(12, 30, -8)); d.set(-0.8, 0.5, 0.5); return { power: 1.6 * lights(t), radius: 62 }; },
     scrim: (t) => ramp(2.1, 2.34, t),
     thread: (t) => f.drawn(t),
-    setSmoke: (d) => { land.density = Math.max(0.6, d); },
+    setSmoke: (d) => { land.density = pad.smoke.density = Math.max(0.6, d); },
     update(t) {
       reveal(b, t);
       f.at(t, at);
@@ -70,10 +70,10 @@ export function newShepardScene(start: number): Example {
       swing(b.get, 'leg', 4, -2.4 * ramp(2.24, 2.33, t));
       const up = ramp(1.71, 1.745, t) * (1 - ramp(1.92, 1.96, t)), dn = ramp(2.19, 2.22, t) * (1 - ramp(2.365, 2.395, t));
       jet.set(up + dn * 0.9, 0.65 + 0.35 * up, t * 6);
+      pad.update(t, at.y - S.y, up);
       const h = at.y - DECK;
       pool.mesh.visible = t > 2;
       pool.u.uLight.value = ramp(2.06, 2.3, t) * lights(t);
-      pool.u.uFire.value = 0;
       land.u.uFire.value.set(at.x, DECK + 5, 0);
       land.u.uFireColor.value.set(0xa9b8ff);
       land.u.uFirePower.value = dn * 1.2 / (1 + Math.pow(h / 30, 2));

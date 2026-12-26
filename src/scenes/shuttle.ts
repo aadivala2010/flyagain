@@ -5,7 +5,7 @@ import { ease, lerp, lin, ramp } from '../engine/math';
 import type { Anchors } from '../engine/overlay';
 import { Plume } from '../engine/plume';
 import { SHUTTLE, type Shuttle } from '../models/shuttle';
-import { EARLY, drawing } from './flight';
+import { EARLY, LaunchPad, drawing } from './flight';
 import { SITE, type SceneRig } from './world';
 
 const S = SITE.shuttle;
@@ -78,16 +78,19 @@ export function shuttleScene(m: Shuttle, sheet: Blueprint, parts: ShuttleParts, 
   ssme.mesh.rotation.z = -Math.PI / 2;
   m.orbiter.add(ssme.mesh);
 
+  const pad = new LaunchPad(S, 0xffb068, 1.71, 5, 160);
+  group.add(pad.group);
+
   const frame = m.orbiter.parent!;
   const pose = (o: THREE.Object3D) => ({ p: o.position.clone(), q: o.quaternion.clone() });
   const rest = [pose(m.boosters[0]), pose(m.boosters[1]), pose(m.tank)];
   const home = pose(m.orbiter);
   const stackQ = frame.getWorldQuaternion(new THREE.Quaternion()).invert();
-  const fwd = new THREE.Vector3(), up = new THREE.Vector3(), side = new THREE.Vector3(), at = new THREE.Vector3(), q = new THREE.Quaternion(), basis = new THREE.Matrix4();
+  const fwd = new THREE.Vector3(), up = new THREE.Vector3(), side = new THREE.Vector3(), at = new THREE.Vector3(), q = new THREE.Quaternion(), basis = new THREE.Matrix4(), gone = new THREE.Vector3();
   const Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), turn = new THREE.Quaternion();
 
   /** Moments of the flight, in screens. Boosters go first, then the tank. */
-  const LIFT = 1.76, BOOSTERS_OFF = 1.85, TANK_OFF = 1.93, STOPPED = 2.4;
+  const LIFT = 1.76, BOOSTERS_OFF = 1.895, TANK_OFF = 1.955, STOPPED = 2.4;
   const progress = (pos: number) => {
     // Slow lift-off, quick loop, long quiet roll-out.
     const x = lin(LIFT, STOPPED, pos - start);
@@ -140,6 +143,7 @@ export function shuttleScene(m: Shuttle, sheet: Blueprint, parts: ShuttleParts, 
 
   return {
     group, anchors, path, homeAt, progress, from: start - EARLY, to: start + 3.02,
+    setSmoke: (d) => { pad.smoke.density = Math.max(0.6, d); },
     scrim: (pos) => ramp(1.98, 2.24, pos - start),
     update(pos) {
       const t = pos - start;
@@ -163,13 +167,14 @@ export function shuttleScene(m: Shuttle, sheet: Blueprint, parts: ShuttleParts, 
       m.tank.position.x -= 170 * Math.pow(drop, 1.35);
       m.tank.position.z -= 14 * drop;
       m.tank.quaternion.premultiply(turn.setFromAxisAngle(Y, 0.7 * drop));
-      parts.left.fade.value = parts.right.fade.value = 1 - ramp(1.97, 2.05, t);
-      parts.tank.fade.value = 1 - ramp(2.0, 2.09, t);
-      srb.forEach((f) => f.set(burn * (1 - ramp(1.82, 1.85, t)), 1, t * 6));
-      ssme.set(burn * 0.42 * (1 - ramp(1.9, 1.94, t)), 1, t * 6);
+      parts.left.fade.value = parts.right.fade.value = 1 - ramp(2.0, 2.08, t);
+      parts.tank.fade.value = 1 - ramp(1.985, 2.045, t);
+      srb.forEach((f) => f.set(burn * (1 - ramp(BOOSTERS_OFF - 0.03, BOOSTERS_OFF, t)), 1, t * 6));
+      ssme.set(burn * 0.42 * (1 - ramp(TANK_OFF - 0.03, TANK_OFF + 0.01, t)), 1, t * 6);
 
       const u = progress(pos);
       fly(u, at, q);
+      pad.update(t, m.orbiter.parent!.localToWorld(gone.copy(at)).y - homePos.y, burn);
       m.orbiter.position.copy(at);
       m.orbiter.quaternion.copy(q);
       const legs = ramp(0.84, 0.91, u);

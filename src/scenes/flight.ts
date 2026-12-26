@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import type { Blueprint } from '../engine/blueprint';
 import type { CameraKey } from '../engine/camera';
-import { clamp, hash, lerp, lin, ramp } from '../engine/math';
+import { flash } from '../engine/fire';
+import { Pool } from '../engine/ground';
+import { clamp, hash, lerp, lin, pulse, ramp } from '../engine/math';
 import type { Anchors } from '../engine/overlay';
 import type { Smoke } from '../engine/smoke';
 import { Smoke as SmokeField } from '../engine/smoke';
@@ -103,6 +105,48 @@ export function dust(n: number, centre: THREE.Vector3, from: number, reach: numb
   });
   s.u.uFloor.value = centre.y;
   return s;
+}
+
+/**
+ * Lift-off from the ground: a floor that only the engine lights, and the cloud
+ * it throws out. Gone again before the camera comes back down for the landing.
+ */
+export class LaunchPad {
+  readonly group = new THREE.Group();
+  readonly smoke: SmokeField;
+  private floor = new Pool(420);
+  constructor(readonly site: THREE.Vector3, tint: number, private at = 1.705, drop = 5, count = 120) {
+    const y = site.y - drop;
+    this.floor.mesh.position.set(site.x, y, site.z);
+    this.floor.u.uLight.value = 0;
+    this.smoke = new SmokeField(count, (i, t, p) => {
+      const birth = at + 0.13 * (i / count), age = lin(birth, birth + 0.3, t);
+      if (age <= 0) return;
+      const a = hash(i + 3) * Math.PI * 2, k = hash(i + 55), push = 1 - Math.pow(1 - age, 3);
+      const r = 2 + push * (16 + 46 * k);
+      p.x = site.x + Math.cos(a) * r; p.z = site.z + Math.sin(a) * r * 0.75;
+      p.y = y + 1.5 + push * (4 + 17 * hash(i + 21)) * (0.45 + k);
+      p.size = 3 + push * (9 + 13 * hash(i + 8));
+      p.alpha = ramp(0, 0.08, age) * 0.6 * (1 - ramp(0.5, 1, age));
+      p.spin = a + age * (k - 0.5) * 2.2;
+    });
+    this.smoke.u.uFloor.value = y;
+    this.smoke.u.uFireColor.value.set(tint);
+    this.smoke.u.uFireRange.value = 42;
+    this.group.add(this.floor.mesh, this.smoke.mesh);
+  }
+  /** `height` of the engines above the start, and how hard they burn. */
+  update(t: number, height: number, burn: number) {
+    this.group.visible = t > this.at - 0.01 && t < this.at + 0.3;
+    if (!this.group.visible) return;
+    const near = 1 / (1 + Math.pow(height / 40, 2)), u = this.smoke.u;
+    u.uFire.value.set(this.site.x, this.site.y + height - 4, this.site.z);
+    u.uFirePower.value = burn * (0.4 + near * 1.7);
+    u.uFade.value = 1 - ramp(this.at + 0.2, this.at + 0.29, t);
+    this.floor.mesh.visible = t < this.at + 0.24;
+    this.smoke.update(t);
+    flash.value = Math.max(flash.value, pulse(this.at, this.at + 0.022, this.at + 0.032, this.at + 0.12, t));
+  }
 }
 
 /** Camera keys that travel with a moving point. */

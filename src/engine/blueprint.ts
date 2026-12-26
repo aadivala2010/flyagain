@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { FIRE, FIRE_GLOW, FIRE_VERTEX, fire } from './fire';
+import { UNREFLECTED } from './wet';
 import { LINE_COVERAGE, LINE_VERTEX, lineGeometry, lineResolution } from './lines';
 
 /**
@@ -61,6 +63,7 @@ export class Blueprint {
       const src = mesh.material as THREE.MeshStandardMaterial;
       if (!cache.has(src)) cache.set(src, this.patch(src.clone() as THREE.MeshStandardMaterial, part));
       mesh.material = cache.get(src)!;
+      if (src.name.startsWith('quiet')) mesh.layers.set(UNREFLECTED);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       if (opts.skipEdges?.(mesh)) return;
@@ -114,9 +117,9 @@ export class Blueprint {
     mat.polygonOffsetFactor = 1;
     mat.polygonOffsetUnits = 1;
     mat.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, this.shared, { uFade: part.fade });
+      Object.assign(s.uniforms, this.shared, fire, { uFade: part.fade });
       s.vertexShader = s.vertexShader
-        .replace('#include <common>', `#include <common>\n${AXIAL_VERTEX}\nvarying float vAx; varying vec3 vRp;`)
+        .replace('#include <common>', `#include <common>\n${AXIAL_VERTEX}\nvarying float vAx; varying vec3 vRp; varying vec3 vFireW;`)
         .replace('#include <project_vertex>', /* glsl */ `#include <project_vertex>
           vec4 axp = vec4(transformed, 1.0);
           #ifdef USE_INSTANCING
@@ -124,10 +127,12 @@ export class Blueprint {
           #endif
           axp = uRootInv * modelMatrix * axp;
           vRp = axp.xyz;
-          vAx = (axp.y - uRange.x) / (uRange.y - uRange.x);`);
+          vAx = (axp.y - uRange.x) / (uRange.y - uRange.x);
+          ${FIRE_VERTEX}`);
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', /* glsl */ `#include <common>
-          varying float vAx; varying vec3 vRp;
+          varying float vAx; varying vec3 vRp; varying vec3 vFireW;
+          ${FIRE}
           uniform float uDraw, uFill, uInk, uFade, uGhost;`)
         .replace('#include <opaque_fragment>', /* glsl */ `#include <opaque_fragment>
           {
@@ -141,7 +146,8 @@ export class Blueprint {
             float sil = 1.0 - smoothstep(1.6, 3.2, rim);
             vec3 ink = vec3(sil * 1.1 * uInk);
             float scan = (uFill > 0.0 && uFill < 1.0) ? exp(-abs(vAx + wob - front) * 160.0) : 0.0;
-            vec3 lit = gl_FragColor.rgb * (1.0 - uGhost);
+            ${FIRE_GLOW}
+            vec3 lit = (gl_FragColor.rgb + fireGlow) * (1.0 - uGhost);
             gl_FragColor.rgb = (mix(ink, lit, f) + vec3(0.75, 0.88, 1.0) * scan * 1.0) * uFade;
           }`);
     };

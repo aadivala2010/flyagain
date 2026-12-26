@@ -6,7 +6,7 @@ import { Smoke } from '../engine/smoke';
 import { electron } from '../models/boosters';
 import { build } from '../models/craft';
 import { parachute } from '../models/places';
-import { EARLY, Flight, axisLine, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
+import { EARLY, Flight, LaunchPad, axisLine, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
 import { SEA, SITE } from './world';
 
 /** Electron: the booster comes down under a parachute; one engine gets a second flight. */
@@ -40,7 +40,8 @@ export function electronScene(start: number): Example {
     p.alpha = ramp(0, 0.08, age) * (1 - ramp(0.2, 0.9, age)) * 0.4;
     p.spin = a + age * (g - 0.5) * 3;
   });
-  group.add(sea.mesh, spray.mesh);
+  const pad = new LaunchPad(S, 0xffa455);
+  group.add(sea.mesh, spray.mesh, pad.group);
 
   const at = new THREE.Vector3(), up = new THREE.Vector3(), v = new THREE.Vector3(), q = new THREE.Quaternion(), one = b.get('one'), home = one.position.clone();
   // Where the chosen engine ends up, and how large, so everyone can see it.
@@ -63,7 +64,7 @@ export function electronScene(start: number): Example {
     light: (t, p, d) => { p.copy(b.get('booster').getWorldPosition(p)).add(v.set(8, 30, 0)); d.set(-0.8, 0.5, 0.42); return { power: 2.1 * lights(t), radius: 60, room: 1.5 * lights(t) }; },
     scrim: (t) => ramp(2.05, 2.3, t),
     thread: (t) => f.drawn(t, true),
-    setSmoke: (d) => { spray.density = Math.max(0.6, d); },
+    setSmoke: (d) => { spray.density = pad.smoke.density = Math.max(0.6, d); },
     update(t) {
       reveal(b, t);
       f.at(t, at);
@@ -72,7 +73,9 @@ export function electronScene(start: number): Example {
       f.onward(t, SEP, 2600, up);
       stand(b, 'upper', t < SEP ? at : up, f.lean(Math.min(t, SEP), 0.42) - 0.25 * ramp(SEP, SEP + 0.2, t), 0.4);
       b.part.upper.fade.value = 1 - ramp(SEP + 0.14, SEP + 0.24, t);
-      jet.set(ramp(1.705, 1.735, t) * (1 - ramp(SEP - 0.04, SEP - 0.015, t)), 1, t * 6);
+      const go = ramp(1.705, 1.735, t) * (1 - ramp(SEP - 0.04, SEP - 0.015, t));
+      jet.set(go, 1, t * 6);
+      pad.update(t, at.y - S.y, go);
       kick.set(ramp(SEP + 0.015, SEP + 0.04, t) * (1 - ramp(SEP + 0.12, SEP + 0.19, t)), 1, t * 6);
 
       // Parachute: opens on the way down, then leans away and settles.

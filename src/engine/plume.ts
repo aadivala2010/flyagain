@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { setFires, type Flame } from './fire';
 
 /** Engine exhaust. An axis-aligned sheet that always faces the camera. */
 
@@ -18,6 +19,23 @@ const GEO = (() => {
   return g;
 })();
 
+const all: { p: Plume; tint: THREE.Color; radius: number; length: number }[] = [];
+
+/** Tell everything else where the fire is. Call once a frame, after the scenes have moved. */
+export function collectFires() {
+  const list: Flame[] = [];
+  for (const { p, tint, radius, length } of all) {
+    let o: THREE.Object3D | null = p.mesh;
+    while (o && o.visible) o = o.parent;
+    if (o) continue; // it, or something it belongs to, is hidden
+    p.mesh.updateWorldMatrix(true, false);
+    const m = p.mesh.matrixWorld, axis = new THREE.Vector3().setFromMatrixColumn(m, 1), s = axis.length();
+    const at = new THREE.Vector3().setFromMatrixPosition(m).addScaledVector(axis, -0.12 * length * p.u.uThrottle.value);
+    list.push({ at, tint, reach: radius * s * 9, power: p.u.uPower.value });
+  }
+  setFires(list);
+}
+
 export class Plume {
   readonly mesh: THREE.Mesh;
   readonly u: Record<string, THREE.IUniform>;
@@ -29,6 +47,7 @@ export class Plume {
       uRadius: { value: radius }, uLength: { value: length },
       uPower: { value: 0 }, uThrottle: { value: 1 }, uPhase: { value: 0 },
       uStreaks: { value: streaks }, uSpread: { value: 1 },
+      uGround: { value: -1e6 }, // height of a floor the flame splashes on, so it is never cut off flat
     };
     this.mesh = new THREE.Mesh(GEO, new THREE.ShaderMaterial({
       uniforms: this.u,
@@ -38,7 +57,7 @@ export class Plume {
       side: THREE.DoubleSide,
       vertexShader: /* glsl */ `
         uniform float uRadius, uLength, uThrottle;
-        varying vec2 vP;
+        varying vec2 vP; varying float vY;
         void main() {
           vec3 o = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
           vec3 ax = normalize((modelMatrix * vec4(0.0, -1.0, 0.0, 0.0)).xyz);
@@ -47,12 +66,13 @@ export class Plume {
           float along = -position.y * 1.12 - 0.06;
           vP = vec2(position.x * 4.0, along);
           vec3 w = o + ax * along * uLength * uThrottle * s + side * position.x * 4.0 * uRadius * s;
+          vY = w.y;
           gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
         }`,
       fragmentShader: /* glsl */ `
         uniform vec3 uHot, uMid, uCool;
-        uniform float uPower, uPhase, uStreaks, uSpread;
-        varying vec2 vP;
+        uniform float uPower, uPhase, uStreaks, uSpread, uGround;
+        varying vec2 vP; varying float vY;
         float h1(float n){ return fract(sin(n * 91.345) * 47453.5453); }
         float n2(vec2 p){
           vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
@@ -75,11 +95,13 @@ export class Plume {
                  + uMid * body * 2.0 * fall * streak
                  + uCool * halo * 0.75 * fall;
           c *= smoothstep(-0.05, 0.004, y) * smoothstep(4.0, 2.6, abs(vP.x));
-          gl_FragColor = vec4(c * uPower, 1.0);
+          gl_FragColor = vec4(c * uPower * smoothstep(uGround, uGround + 6.0, vY), 1.0);
         }`,
     }));
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 5;
+    // Re-entry is glowing air: it has its own light in the scene that uses it.
+    if (fuel !== 'reentry') all.push({ p: this, tint: mid, radius, length });
   }
 
   set(power: number, throttle = 1, phase = 0) {

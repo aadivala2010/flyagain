@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FIRE, fire } from './fire';
 
 /**
  * Pools of light. The world is black; ground only exists where a lamp or an
@@ -23,18 +24,16 @@ export class Pool {
     uHeading: { value: new THREE.Vector2(0, 1) },
     uPaint: { value: 0 },
     uPaintFar: { value: 500 },
-    uFire: { value: 0 },
-    uFireColor: { value: new THREE.Color(0x86c8ff) },
-    uFireRange: { value: 30 },
   };
   constructor(size: number) {
     const mat = new THREE.MeshStandardMaterial({ color: 0x8b8e93, roughness: 0.62, metalness: 0, envMapIntensity: 0.05 });
     mat.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, this.u);
+      Object.assign(s.uniforms, this.u, fire);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGw;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvGw = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vGw; uniform vec2 uCentre, uHeading; uniform float uRadius, uLight, uPaint, uPaintFar, uFire, uFireRange; uniform vec3 uFireColor;
+        varying vec3 vGw; uniform vec2 uCentre, uHeading; uniform float uRadius, uLight, uPaint, uPaintFar;
+        ${FIRE}
         ${NOISE}`)
         .replace('#include <opaque_fragment>', /* glsl */ `#include <opaque_fragment>
           {
@@ -43,7 +42,7 @@ export class Pool {
             float pool = exp(-pow(r / uRadius, 2.0) * 2.2);
             float grit = 0.72 + 0.5 * gf(vGw.xz * 0.35) + 0.12 * (gn(vGw.xz * 6.0) - 0.5);
             vec3 c = gl_FragColor.rgb * pool * grit * uLight;
-            c += uFireColor * uFire * grit * 0.5 / (1.0 + pow(r / uFireRange, 2.0) * 9.0);
+            c += fireAt(vGw, vec3(0.0, 1.0, 0.0), 0.0) * grit * 0.55;
             if (uPaint > 0.0) {
               vec2 h = normalize(uHeading);
               float along = dot(q, h), across = dot(q, vec2(-h.y, h.x));
@@ -80,10 +79,11 @@ export class Sea {
   };
   constructor(size: number) {
     this.mesh = new THREE.Mesh(FLAT, new THREE.ShaderMaterial({
-      uniforms: this.u,
+      uniforms: { ...this.u, ...fire },
       vertexShader: `varying vec3 vW; void main(){ vW = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.); }`,
       fragmentShader: /* glsl */ `
         varying vec3 vW; uniform vec2 uCentre; uniform vec3 uSplash; uniform vec4 uFire; uniform float uRadius, uLight, uPhase, uRing;
+        ${FIRE}
         ${NOISE}
         float swell(vec2 p){
           float w = gf(p * .055 + vec2(uPhase * .5, uPhase * .3)) * 5. + gf(p * .22 - vec2(uPhase * .8, 0.)) * 1.3 + gn(p * .9 + uPhase * 2.) * .22;
@@ -108,6 +108,12 @@ export class Sea {
           c += vec3(.42, .47, .52) * foam;
           vec3 fd = vec3(uFire.x, uFire.y, uFire.z) - vW;
           c += vec3(1., .42, .12) * uFire.w * pow(max(dot(n, normalize(normalize(fd) + v)), 0.), 30.) * .9 * exp(-length(fd.xz) / 90.);
+          // Engines overhead leave a long broken streak on the water.
+          for (int i = 0; i < 6; i++) {
+            if (uFires[i].w <= 0.) continue;
+            vec3 to = uFires[i].xyz - vW;
+            c += uFireTints[i] * pow(max(dot(n, normalize(normalize(to) + v)), 0.), 40.) * .9 / (1. + dot(to, to) / (uFires[i].w * uFires[i].w * 9.));
+          }
           gl_FragColor = vec4(c * uLight, 1.);
         }`,
     }));

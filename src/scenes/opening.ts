@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import type { Blueprint } from '../engine/blueprint';
 import { Pool } from '../engine/ground';
-import { hash, lin, ramp } from '../engine/math';
+import { hash, lin, pulse, ramp } from '../engine/math';
+import { flash } from '../engine/fire';
 import { Glow, Plume } from '../engine/plume';
+import { Wet } from '../engine/wet';
 import { Smoke } from '../engine/smoke';
 import { GENERIC, type GenericRocket } from '../models/generic';
 import { SITE, type SceneRig } from './world';
@@ -17,7 +19,8 @@ export function opening(rocket: GenericRocket, sheet: Blueprint): SceneRig {
   pool.u.uRadius.value = 42;
   const plume = new Plume('methane', 2.1, 62);
   const flare = new Glow(0x6db8ff);
-  group.add(pool.mesh, plume.mesh, flare.mesh);
+  const wet = new Wet(SITE.pad.x, DECK, 42, 3);
+  group.add(pool.mesh, plume.mesh, flare.mesh, wet.mesh);
 
   // Cold vapour curling off the vehicle before launch, then the launch cloud.
   const vapour = new Smoke(64, (i, t, p) => {
@@ -46,7 +49,7 @@ export function opening(rocket: GenericRocket, sheet: Blueprint): SceneRig {
 
   return {
     group, from: -1, to: 1.72,
-    setSmoke(d) { cloud.density = Math.max(0.5, d); vapour.density = Math.max(0.6, d); },
+    setSmoke(d) { cloud.density = Math.max(0.5, d); vapour.density = Math.max(0.6, d); wet.on = d > 0.4; },
     update(pos) {
       const y = ascent(pos);
       rocket.root.position.set(SITE.pad.x, y, SITE.pad.z);
@@ -61,9 +64,10 @@ export function opening(rocket: GenericRocket, sheet: Blueprint): SceneRig {
       flare.mesh.position.set(0, y + GENERIC.nozzle - 3, 0);
       flare.set(burn * 0.85 * dark, 34 + 16 * burn, 2.4);
       const near = 1 / (1 + Math.pow(y / 46, 2));
-      pool.u.uFire.value = burn * near * 2.4;
+      flash.value = pulse(0.82, 0.87, 0.89, 1.05, pos);
       const gone = 1 - ramp(1.12, 1.42, pos);
       pool.u.uLight.value = gone;
+      wet.set(gone);
       for (const s of [cloud, vapour]) {
         s.u.uFade.value = 1 - ramp(1.2, 1.5, pos);
         s.u.uFire.value.set(0, Math.max(y + GENERIC.nozzle - 6, DECK + 3), 0);

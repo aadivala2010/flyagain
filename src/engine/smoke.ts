@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { UNREFLECTED } from './wet';
 
 /** Four lit puffs baked once into a texture: rg = surface direction, b = thickness. */
 let atlas: THREE.Texture | null = null;
@@ -113,6 +114,7 @@ export class Smoke {
     }));
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 4;
+    this.mesh.layers.set(UNREFLECTED);
   }
 
   update(t: number) {

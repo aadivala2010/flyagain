@@ -17,14 +17,19 @@ export const cameraKeys: CameraKey[] = [
   { at: p + 0.1, t: at(SITE.problem, 0, 30), d: 120, az: -34, el: 9, shift: [0.13, 0], flow: true },
   { at: p + 0.98, t: at(SITE.problem, 0, 31.6), d: 172, az: -20, el: 3, shift: [0.13, 0] },
   { at: p + 1.7, t: at(SITE.problem, 0, 31.6), d: 172, az: -20, el: 3, shift: [0.13, 0] },
+  // Close on the moment the used half is let go
+  { at: p + 1.84, t: at(SITE.problem, 1, 26), d: 112, az: -28, el: 9, shift: [0.15, 0], flow: true },
+  { at: p + 1.99, t: at(SITE.problem, 12, -4), d: 235, az: -16, el: 7, shift: [0.13, 0], flow: true },
   { at: p + 2.22, t: at(SITE.problem, 12, 3), d: 300, az: -8, el: 5, shift: [0.13, 0] },
   { at: p + 2.76, t: at(SITE.problem, 12, 3), d: 300, az: -8, el: 5, shift: [0.13, 0] },
   // 5. Shuttle
   { at: s + 0.1, t: at(SITE.shuttle, 0, 24), d: 124, az: 46, el: 8, shift: [0.13, 0], flow: true },
   { at: s + 0.98, t: at(SITE.shuttle, 0, 27.6), d: 146, az: 27, el: 4, shift: [0.13, 0] },
   { at: s + 1.7, t: at(SITE.shuttle, 0, 27.6), d: 146, az: 27, el: 4, shift: [0.13, 0] },
-  { at: s + 1.85, t: at(SITE.shuttle, 0, 36), d: 186, az: 25, el: 1, shift: [0.13, 0], flow: true },
-  { at: s + 1.95, t: at(SITE.shuttle, 5, 82), d: 215, az: 18, el: -4, shift: [0.13, 0], flow: true },
+  { at: s + 1.84, t: at(SITE.shuttle, 0, 34), d: 158, az: 32, el: 0, shift: [0.13, 0], flow: true },
+  // Close and low as the boosters let go, so they fall past us
+  { at: s + 1.92, t: at(SITE.shuttle, 1, 66), d: 100, az: 34, el: -16, shift: [0.15, 0], flow: true },
+  { at: s + 1.975, t: at(SITE.shuttle, 5, 100), d: 175, az: 20, el: -9, shift: [0.13, 0], flow: true },
   { at: s + 2.04, t: at(SITE.shuttle, 8, 92), d: 215, az: 10, el: -5, shift: [0.13, 0], flow: true },
   { at: s + 2.24, t: at(SITE.shuttle, 12, 14, 20), d: 150, az: 1, el: 1, shift: [0.13, 0], flow: true },
   { at: s + 2.39, t: at(SITE.shuttle, 8, -1, 38), d: 112, az: 1, el: 5, shift: [0.15, 0] },

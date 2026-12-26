@@ -5,7 +5,7 @@ import { Plume } from '../engine/plume';
 import { starship } from '../models/boosters';
 import { build } from '../models/craft';
 import { catchTower, launchMount } from '../models/places';
-import { EARLY, Flight, V, axisLine, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
+import { EARLY, Flight, LaunchPad, V, axisLine, dust, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
 import { SITE } from './world';
 
 const LENGTH = 3.5;
@@ -43,7 +43,8 @@ export function starshipScene(start: number): Example {
   tower.root.position.set(X - 23.4 * k, DECK, 0);
   const mount = launchMount(MOUNT, 4.7), rest = launchMount(MOUNT, 4.7);
   for (const [m, x] of [[mount, X], [rest, parkedX]] as const) { m.scale.setScalar(k); m.position.set(x, DECK, 0); }
-  group.add(pool.mesh, tower.root, mount, rest);
+  const pad = new LaunchPad(S, 0x7cc4ff, 1.705, 5, 150), blast = dust(90, new THREE.Vector3(X, DECK, 0), 2.13, 56, 17, 0.42);
+  group.add(pool.mesh, tower.root, mount, rest, pad.group, blast.mesh);
 
   const at = new THREE.Vector3(), up = new THREE.Vector3(), v = new THREE.Vector3(), q = new THREE.Quaternion();
   const basis = (nose: THREE.Vector3, tiles: THREE.Vector3) => { const y = nose.clone().normalize(), z = tiles.clone().addScaledVector(y, -tiles.dot(y)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(z), y, z)); };
@@ -58,13 +59,16 @@ export function starshipScene(start: number): Example {
     keys: [
       { at: start + 0.1, t: xyz(S, 0, 34), d: 106, az: -36, el: 8, shift: [0.13, 0], flow: true },
       ...still(start, 0.98, 1.7, { t: xyz(S, 0, 32), d: 156, az: -20, el: 3, shift: [0.13, 0] }),
-      ...follow(start, [1.82, 1.89, 1.96, 2.03, 2.1, 2.18], (t) => ({ t: xyz(f.at(t, at), 0, lerp(32, 20, ramp(1.95, 2.18, t))), d: lerp(175, 180, ramp(1.8, 2.2, t)), az: lerp(-16, -6, ramp(1.8, 2.2, t)), el: 0, shift: [0.13, 0] })),
-      { at: start + 2.34, t: [X, DECK + 42, 0], d: 178, az: -2, el: 3, shift: [0.13, 0], flow: true },
+      ...follow(start, [1.82, 1.89, 1.96, 2.03], (t) => ({ t: xyz(f.at(t, at), 0, lerp(32, 20, ramp(1.95, 2.18, t))), d: lerp(175, 180, ramp(1.8, 2.2, t)), az: lerp(-16, -6, ramp(1.8, 2.2, t)), el: 0, shift: [0.13, 0] })),
+      // Beside the arms as they close on it
+      { at: start + 2.21, t: [X - 3, ARMS - 2, 0], d: 92, az: 30, el: 13, shift: [0.15, 0], flow: true },
+      { at: start + 2.34, t: [X - 3, ARMS - 4, 0], d: 80, az: 38, el: 15, shift: [0.15, 0], flow: true },
       { at: start + 2.6, t: [X + 6, DECK + 46, 0], d: 196, az: 6, el: 4, shift: [0.13, 0], flow: true },
       ...still(start, 2.9, LENGTH - 0.24, { t: [X + 8, DECK + 40, 0], d: 196, az: 10, el: 5, shift: [0.13, 0] }),
     ],
     light: (t, p, d) => { if (t < 2.05) b.get('booster').getWorldPosition(p).add(v.set(0, 32, 0)); else p.set(X + 8, DECK + 48, 0); d.set(-0.7, 0.5, 0.65); return { power: 1.5 * lights(t, LENGTH), radius: t < 2.05 ? 52 : 78 }; },
     scrim: (t) => ramp(2.05, 2.25, t),
+    setSmoke: (d) => { blast.density = pad.smoke.density = Math.max(0.6, d); },
     // First the booster's way home, then the ship's.
     thread: (t) => (t < 2.44
       ? { ...f.drawn(t, true), opacity: ramp(1.73, 1.77, t) * (1 - ramp(2.36, 2.43, t)) }
@@ -92,7 +96,14 @@ export function starshipScene(start: number): Example {
       }
       const go = ramp(1.705, 1.735, t) * (1 - ramp(SEP - 0.04, SEP - 0.015, t));
       jet.set(go, 1, t * 6);
-      land.set(ramp(2.12, 2.16, t) * (1 - ramp(2.32, 2.345, t)), 0.62, t * 6);
+      f.at(t, v);
+      pad.update(t, v.y - S.y, go);
+      const brake = ramp(2.12, 2.16, t) * (1 - ramp(2.32, 2.345, t));
+      land.set(brake, 0.62, t * 6);
+      blast.u.uFire.value.set(X, v.y - 10, 0);
+      blast.u.uFirePower.value = brake * 1.4 / (1 + Math.pow((v.y - DECK) / 70, 2));
+      blast.u.uFade.value = lights(t, LENGTH);
+      blast.update(Math.min(t, 2.8));
       const flip = ramp(2.66, 2.7, t) * (1 - ramp(2.865, 2.89, t));
       kick.set(0.9 * ramp(SEP + 0.015, SEP + 0.04, t) * (1 - ramp(SEP + 0.12, SEP + 0.22, t)) + 0.8 * flip, flip > 0 ? 0.6 : 1, t * 6);
 

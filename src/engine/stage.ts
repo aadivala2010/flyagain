@@ -3,15 +3,17 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { flash } from './fire';
 import { lineResolution } from './lines';
 import { studioEnvironment } from './studio';
+import { UNREFLECTED } from './wet';
 
 /** Quality steps, best first. The monitor only ever steps down. */
 export const TIERS = [
   { name: 'high', dpr: 1.5, samples: 4, bloom: 0.5, shadow: 2048, smoke: 1 },
-  { name: 'medium', dpr: 1, samples: 4, bloom: 0.5, shadow: 1024, smoke: 0.7 },
-  { name: 'low', dpr: 0.85, samples: 2, bloom: 0.35, shadow: 0, smoke: 0.45 },
-  { name: 'lowest', dpr: 0.66, samples: 0, bloom: 0.25, shadow: 0, smoke: 0.3 },
+  { name: 'medium', dpr: 1, samples: 4, bloom: 0.25, shadow: 1024, smoke: 0.7 },
+  { name: 'low', dpr: 0.85, samples: 2, bloom: 0.22, shadow: 0, smoke: 0.45 },
+  { name: 'lowest', dpr: 0.66, samples: 0, bloom: 0.2, shadow: 0, smoke: 0.3 },
 ] as const;
 
 const Finish = {
@@ -47,6 +49,7 @@ export class Stage {
   onTier: (smoke: number) => void = () => {};
   private composer!: EffectComposer;
   private bloom!: UnrealBloomPass;
+  private finish!: ShaderPass;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
@@ -56,6 +59,7 @@ export class Stage {
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.scene.environment = studioEnvironment(this.renderer);
     this.scene.environmentIntensity = 1;
+    this.camera.layers.enable(UNREFLECTED);
     this.key.castShadow = true;
     this.key.shadow.bias = -0.0006;
     this.key.shadow.normalBias = 0.06;
@@ -72,7 +76,7 @@ export class Stage {
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.24, 0.5, 1.35);
     this.composer.addPass(this.bloom);
-    this.composer.addPass(new ShaderPass(Finish));
+    this.composer.addPass((this.finish = new ShaderPass(Finish)));
     this.key.castShadow = t.shadow > 0;
     if (t.shadow) {
       this.key.shadow.mapSize.set(t.shadow, t.shadow);
@@ -123,6 +127,7 @@ export class Stage {
   }
 
   render() {
+    this.finish.uniforms.uExposure.value = 1 + 0.5 * flash.value;
     this.composer.render();
   }
 }

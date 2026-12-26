@@ -6,8 +6,10 @@ import './style.css';
 import { Blueprint } from './engine/blueprint';
 import { CameraTrack } from './engine/camera';
 import { clamp, lerp, pulse, ramp } from './engine/math';
+import { flash } from './engine/fire';
 import { Overlay } from './engine/overlay';
 import { bakeSmoke } from './engine/smoke';
+import { collectFires } from './engine/plume';
 import { QualityMonitor, Stage, TIERS } from './engine/stage';
 import { Thread } from './engine/thread';
 import { content, type SceneId } from './content';
@@ -107,12 +109,14 @@ async function start() {
     const w = innerWidth, h = innerHeight;
     rocket.root.visible = ghost.root.visible = shuttle.root.visible = false;
     rocket.legs!.visible = false;
+    flash.value = 0;
     if (pos < finale!.from || pos > finale!.to) finale!.release();
     for (const r of rigs) {
       r.group.visible = pos >= r.from && pos <= r.to;
       if (r.group.visible) r.update(pos);
     }
     for (const b of [sheet, lines, stack]) if (b.root.visible) b.sync();
+    collectFires();
     track.apply(pos, stage.camera, w, h, focus);
     drawThread(thread, pos);
     drawings.update(pos);
@@ -140,6 +144,8 @@ async function start() {
     stage.scene.environmentIntensity = room;
     let shade = 0;
     for (const r of rigs) if (r.group.visible && r.scrim) shade = Math.max(shade, r.scrim(pos));
+    // Launch smoke rolls towards the words: keep them on black.
+    for (const s of scenes) if (content[s.id].kind === 'example' && s.length >= 3) shade = Math.max(shade, pulse(s.start + 1.7, s.start + 1.76, s.start + 1.96, s.start + 2.04, pos));
     // As a scene leaves, keep whatever passes behind the words black until they have gone.
     for (const s of scenes) if (content[s.id].kind === 'example') {
       const end = s.start + s.length;
