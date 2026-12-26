@@ -42,10 +42,14 @@ interface Tag { box: HTMLElement; path: Element; dot: Element; name: string; h: 
 interface TagSet { tags: Tag[]; column: number; rise: number; from: number; to: number; anchors: Anchors }
 interface Bracket { box: HTMLElement; path: Element; from: number; to: number; anchors: Anchors; w: number }
 
+/** A name centred under something. */
+interface Name { box: HTMLElement; w: number; at: string; spans: [number, number][]; anchors: Anchors }
+
 export class Overlay {
   readonly timeline = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' } });
   private sets: TagSet[] = [];
   private brackets: Bracket[] = [];
+  private names: Name[] = [];
   private v = new THREE.Vector3();
   private marks = document.getElementById('marks')!;
   private copy = document.getElementById('copy')!;
@@ -74,6 +78,25 @@ export class Overlay {
         tl.fromTo(no, { yPercent: 112 }, { yPercent: 0, duration: 0.2 }, at(-0.04));
         tl.fromTo(lines, { yPercent: 112 }, { yPercent: 0, duration: 0.23 }, at(-0.03));
         tl.to([...no, ...lines], { yPercent: -128, duration: 0.2, ease: 'power2.in' }, at(0.71));
+      } else if (c.kind === 'finale') {
+        const say = ({ name, sentence }: { name: string; sentence: string }, a: number, z: number) => {
+          const words = el('div', 'words', box), lines = masked(words, 'h2', '', [name]), p = el('p', '', words);
+          p.textContent = sentence;
+          tl.fromTo(lines, { yPercent: 112 }, { yPercent: 0, duration: 0.2 }, at(a));
+          tl.fromTo(p, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.18, ease: 'power1.out' }, at(a + 0.08));
+          tl.to(lines, { yPercent: -112, duration: 0.17, ease: 'power2.in' }, at(z));
+          tl.to(p, { opacity: 0, duration: 0.12, ease: 'power1.in' }, at(z));
+          tl.fromTo(words, { visibility: 'hidden' }, { visibility: 'inherit', duration: 0.001 }, at(a - 0.01));
+          tl.to(words, { visibility: 'hidden', duration: 0.001 }, at(z + 0.18));
+        };
+        say(c.first, 1.2, 2.25);
+        say(c.then, 3.12, 3.755);
+        show(at(1.18), at(3.94));
+        c.names.forEach((n, i) => {
+          const t = el('div', 'tag under', this.copy);
+          t.textContent = n.text;
+          this.names.push({ box: t, w: 0, at: n.at, spans: [[at(1.24 + i * 0.02), at(2.25)], ...(n.back ? [[at(3.24), at(3.76)]] : [])] as [number, number][], anchors: anchors[s.id]! });
+        });
       } else if (c.kind === 'closing') {
         const lines = masked(box, 'h1', '', c.lines);
         const foot = el('footer', '', box);
@@ -156,7 +179,7 @@ export class Overlay {
     document.documentElement.style.setProperty('--s', `${Math.min(w / 1920, h / 1080)}px`);
     this.marks.setAttribute('viewBox', `0 0 ${w} ${h}`);
     for (const s of this.sets) for (const t of s.tags) t.h = t.box.offsetHeight;
-    for (const b of this.brackets) b.w = b.box.offsetWidth;
+    for (const b of [...this.brackets, ...this.names]) b.w = b.box.offsetWidth;
   }
 
   private project(cam: THREE.Camera, w: number, h: number) {
@@ -210,6 +233,15 @@ export class Overlay {
       b.box.style.visibility = 'visible';
       b.box.style.opacity = `${lin(0.5, 1, p)}`;
       b.box.style.transform = `translate(${Math.round(x - b.w - 18 * this.u)}px, ${Math.round(mid - 14 * this.u)}px)`;
+    }
+    for (const n of this.names) {
+      const o = Math.max(...n.spans.map(([a, b]) => ramp(a, a + 0.14, pos) * (1 - ramp(b, b + 0.08, pos))));
+      n.box.style.visibility = o > 0 ? 'visible' : 'hidden';
+      if (o <= 0) continue;
+      n.anchors.point(n.at, this.v);
+      const [x, y] = this.project(cam, w, h);
+      n.box.style.opacity = `${o}`;
+      n.box.style.transform = `translate(${Math.round(x - n.w / 2)}px, ${Math.round(y + 30 * this.u)}px)`;
     }
     const edges = [0, ...this.bounds, this.length];
     this.bars.forEach((e, i) => e.style.setProperty('--p', `${lin(edges[i], edges[i + 1], pos)}`));

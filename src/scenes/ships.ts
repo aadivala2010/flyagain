@@ -34,7 +34,7 @@ export function newGlennScene(start: number): Example {
     upper: on(b, 'upper', 3.5, 80, 0), booster: on(b, 'booster', 3.5, 34, 0), engine: on(b, 'booster', 3.2, -0.6, 0), ship: (o) => ship.localToWorld(o.set(50, -2.5, 8)),
   };
   return {
-    group, sheets: [b.sheet], from: start - EARLY, to: start + 2.96,
+    group, built: b, sheets: [b.sheet], from: start - EARLY, to: start + 2.96,
     axis: axisLine(S, -8, 98 * k + 7),
     anchors: { column: [0.785, 0.8], rise: [0, 0.05], point: (n, o) => point[n](o), height: { bottom: S.clone().setY(S.y - 1.2), top: S.clone().setY(S.y + 98 * k), left: S.clone().setX(S.x - 7.4 * k) } },
     keys: [
@@ -108,7 +108,7 @@ export function longMarchScene(start: number): Example {
     net: (o) => deck.localToWorld(o.set(13, FRAME - 0.9, REACH)),
   };
   return {
-    group, sheets: [b.sheet], from: start - EARLY, to: start + 2.96,
+    group, built: b, sheets: [b.sheet], from: start - EARLY, to: start + 2.96,
     axis: axisLine(S, -8, 70.2 * k + 7),
     anchors: { column: [0.785, 0.845], rise: [0, 0.03], point: (n, o) => point[n](o) },
     keys: [

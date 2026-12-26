@@ -30,7 +30,7 @@ export function spaceShipOneScene(start: number): Example {
     tail: (o) => b.get('tail').children[0].localToWorld(o.set(2.68, -2.6, 0.5)), nose: local(0, 8.3, 0),
   };
   return {
-    group, sheets: [b.sheet], from: start - EARLY, to: start + 2.97,
+    group, built: b, sheets: [b.sheet], from: start - EARLY, to: start + 2.97,
     axis: axisLine(S, 0, base + 8.5 * k + 7),
     anchors: { column: [0.808, 0.795], rise: [0, 0.03], point: (n, o) => point[n](o) },
     keys: [

@@ -33,7 +33,7 @@ export function dcxScene(start: number): Example {
     flap: on(b, 'body', 1.75, 2.2, 0.9), engine: on(b, 'body', 1.0, -0.3, 0.8), leg: on(b, 'body', 2.3, -0.9, 0.6), top: on(b, 'body', 0.9, 9.4, 0),
   };
   return {
-    group, sheets: [b.sheet], from: start - EARLY, to: start + 2.96,
+    group, built: b, sheets: [b.sheet], from: start - EARLY, to: start + 2.96,
     axis: axisLine(S, -6, 13.24 * k + 7),
     anchors: { column: [0.79, 0.83], rise: [0.12, 0.06], point: (n, o) => anchors[n](o), height: { bottom: S.clone(), top: S.clone().setY(S.y + 13.24 * k), left: S.clone().setX(S.x - 11) } },
     keys: [

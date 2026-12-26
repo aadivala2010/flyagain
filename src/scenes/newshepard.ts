@@ -40,7 +40,7 @@ export function newShepardScene(start: number): Example {
     capsule: on(b, 'upper', 1.75, 17, 0), ring: on(b, 'booster', 1.9, 14.4, 0), engine: on(b, 'booster', 0.5, 0.5, 0), booster: on(b, 'booster', 1.9, 6, 0),
   };
   return {
-    group, sheets: [b.sheet], from: start - EARLY, to: start + 2.96,
+    group, built: b, sheets: [b.sheet], from: start - EARLY, to: start + 2.96,
     axis: axisLine(S, -6, 19.2 * k + 7),
     anchors: { column: [0.79, 0.8], rise: [0, 0], point: (n, o) => point[n](o) },
     keys: [

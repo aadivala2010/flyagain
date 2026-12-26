@@ -19,7 +19,9 @@ export const SITE = {
   starship: new THREE.Vector3(2065, 420, 0),
   chapter5: new THREE.Vector3(2255, 430, 0),
   future: new THREE.Vector3(2420, 420, 0),
-  closing: new THREE.Vector3(2600, 150, 0),
+  /** Middle of the line-up, on the ground. */
+  finale: new THREE.Vector3(2716, 380, 0),
+  closing: new THREE.Vector3(3010, 150, 0),
 };
 export const SEA = 348;
 

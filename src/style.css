@@ -46,9 +46,15 @@ body.presenting { cursor: none; }
 .example .meta span + span { color: #9aa0a8; }
 .example p { margin-top: calc(36 * var(--u)); max-width: 17.5em; font-size: calc(36 * var(--u)); line-height: 1.36; letter-spacing: -.008em; text-wrap: balance; color: #d5d8dc; }
 
+/* Finale: the words sit top left, above the small ones */
+.finale .words { position: absolute; left: 6.2vw; top: 9vh; }
+.finale h2 { width: max-content; font-weight: 200; font-size: calc(124 * var(--u)); line-height: 1; letter-spacing: -.042em; white-space: nowrap; }
+.finale p { margin-top: calc(28 * var(--u)); max-width: 16.5em; font-size: calc(36 * var(--u)); line-height: 1.36; letter-spacing: -.008em; text-wrap: balance; color: #d5d8dc; }
+
 .tag { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform, opacity; }
 .tag small { display: block; font-size: calc(24 * var(--u)); line-height: 1.2; color: #9aa0a8; font-weight: 300; }
 .tag b { display: block; font-size: calc(31 * var(--u)); line-height: 1.25; font-weight: 300; letter-spacing: -.01em; }
+.tag.under { visibility: hidden; font-size: calc(24 * var(--u)); line-height: 1.2; }
 .tag.size { font-size: calc(28 * var(--u)); line-height: 1; }
 
 /* Progress: a hairline with a gap at each chapter */

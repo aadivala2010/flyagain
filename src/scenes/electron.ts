@@ -50,7 +50,7 @@ export function electronScene(start: number): Example {
     booster: on(b, 'booster', 0.6, 4.4, 0), one: (o) => o.copy(SHOW).add(v.set(2.6, 1, 0)),
   };
   return {
-    group, sheets: [b.sheet], from: start - EARLY, to: start + 2.96,
+    group, built: b, sheets: [b.sheet], from: start - EARLY, to: start + 2.96,
     axis: axisLine(S, -8, 17.05 * k + 7),
     anchors: { column: [0.785, 0.8], rise: [0, 0.02], point: (n, o) => point[n](o) },
     keys: [

@@ -16,6 +16,7 @@ import { GENERIC, buildGeneric } from './models/generic';
 import { SHUTTLE, loadShuttle } from './models/shuttle';
 import { cameraKeys, chapterKeys } from './scenes/camera';
 import { closingScene } from './scenes/closing';
+import { finaleScene, type Finale } from './scenes/finale';
 import { opening } from './scenes/opening';
 import { problem } from './scenes/problem';
 import { shuttleScene } from './scenes/shuttle';
@@ -79,7 +80,12 @@ async function start() {
   const s5 = shuttleScene(shuttle, stack, parts, S.shuttle);
   const rigs: SceneRig[] = [s1, s3, s5];
   const examples: Partial<Record<SceneId, Example>> = {};
-  const players: typeof cast = [...cast, ['closing', closingScene(rocket, sheet)]];
+  let finale: Finale | undefined;
+  const players: typeof cast = [
+    ...cast,
+    ['finale', (at) => (finale = finaleScene(at, examples, shuttle, stack, () => s5.update(S.shuttle + 1.2)))],
+    ['closing', closingScene(rocket, sheet)],
+  ];
   for (let i = 0; i < players.length; i++) {
     const [id, make] = players[i], at = span(id).start, e = make(at);
     examples[id] = e;
@@ -101,6 +107,7 @@ async function start() {
     const w = innerWidth, h = innerHeight;
     rocket.root.visible = ghost.root.visible = shuttle.root.visible = false;
     rocket.legs!.visible = false;
+    if (pos < finale!.from || pos > finale!.to) finale!.release();
     for (const r of rigs) {
       r.group.visible = pos >= r.from && pos <= r.to;
       if (r.group.visible) r.update(pos);

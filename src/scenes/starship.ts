@@ -52,7 +52,7 @@ export function starshipScene(start: number): Example {
     ship: (o) => (b.get('upper').localToWorld(o.set(0, 112, 0)).add(v.set(4.2 * k, 0, 0))), booster: on(b, 'booster', 4.6, 34, 0),
   };
   return {
-    group, sheets: [b.sheet], from: start - EARLY, to: start + LENGTH - 0.04,
+    group, built: b, sheets: [b.sheet], from: start - EARLY, to: start + LENGTH - 0.04,
     axis: axisLine(S, -8, 124.4 * k + 7),
     anchors: { column: [0.785, 0.805], rise: [0, 0], point: (n, o) => point[n](o), height: { bottom: S.clone().setY(S.y - 0.8), top: S.clone().setY(S.y + 124.4 * k), left: S.clone().setX(S.x - 8.6 * k) } },
     keys: [

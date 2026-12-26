@@ -12,13 +12,14 @@ export interface SceneSpan {
   holds: [number, number][];
 }
 
-const LENGTH = { opening: 1.5, chapter: 1, example: 3, closing: 2 } as const;
+const LENGTH = { opening: 1.5, chapter: 1, example: 3, finale: 4, closing: 2 } as const;
 /** Extra scrolling for scenes with more to show, less for the one that is a single picture. It is spent before the second hold. */
 const EXTRA: Partial<Record<SceneId, number>> = { falcon: 0.3, starship: 0.5, future: -1.2 };
 const HOLDS: Record<keyof typeof LENGTH, [number, number][]> = {
   opening: [[0, 0.8]],
   chapter: [[0.3, 0.7]],
   example: [[1, 1.7], [2.4, 2.75]],
+  finale: [[1.5, 2.24], [3.4, 3.75]],
   closing: [[1.2, 2]],
 };
 
@@ -30,6 +31,7 @@ const ORDER: SceneId[] = [
   'chapter3', 'spaceshipone', 'newshepard', 'electron', 'newglenn', 'longmarch',
   'chapter4', 'falcon', 'starship',
   'chapter5', 'future',
+  'finale',
   'closing',
 ];
 

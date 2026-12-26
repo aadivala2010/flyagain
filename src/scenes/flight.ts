@@ -20,6 +20,8 @@ export interface Example extends SceneRig {
   direct?: boolean;
   keys: CameraKey[];
   sheets: Blueprint[];
+  /** Its model, so the finale can borrow it. */
+  built?: Built;
   light(t: number, at: THREE.Vector3, dir: THREE.Vector3): { power: number; radius: number; room?: number };
 }
 

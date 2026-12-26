@@ -32,7 +32,15 @@ export interface ExampleCopy {
   height?: string;
 }
 export interface ClosingCopy { kind: 'closing'; lines: string[]; sources: string; credits: string }
-export type Copy = OpeningCopy | ChapterCopy | ExampleCopy | ClosingCopy;
+export interface FinaleCopy {
+  kind: 'finale';
+  /** Over the line-up, then over the landings. */
+  first: { name: string; sentence: string };
+  then: { name: string; sentence: string };
+  /** One name under each craft. `back` ones also fly, land and keep their name. */
+  names: { text: string; at: string; back?: boolean }[];
+}
+export type Copy = OpeningCopy | ChapterCopy | ExampleCopy | FinaleCopy | ClosingCopy;
 
 export const content = {
   opening: {
@@ -233,6 +241,23 @@ export const content = {
     after: [
       { label: 'Mars', value: 'No date yet', at: 'mars' },
       { label: 'Moon, with crew', value: 'Landing planned 2028', at: 'moon' },
+    ],
+  },
+
+  finale: {
+    kind: 'finale',
+    first: { name: 'True size', sentence: 'Every craft in this story, side by side at one scale.' },
+    then: { name: 'Home again', sentence: 'Four landed on their legs. Two were caught. All came back upright.' },
+    names: [
+      { text: 'SpaceShipOne', at: 'spaceshipone' },
+      { text: 'DC-X', at: 'dcx', back: true },
+      { text: 'Electron', at: 'electron' },
+      { text: 'New Shepard', at: 'newshepard', back: true },
+      { text: 'Space Shuttle', at: 'shuttle' },
+      { text: 'Falcon 9', at: 'falcon', back: true },
+      { text: 'Long March 10B', at: 'longmarch', back: true },
+      { text: 'New Glenn', at: 'newglenn', back: true },
+      { text: 'Starship', at: 'starship', back: true },
     ],
   },
 

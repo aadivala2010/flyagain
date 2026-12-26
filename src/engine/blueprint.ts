@@ -31,6 +31,7 @@ const AXIAL_VERTEX = /* glsl */ `
 export class Blueprint {
   readonly shared: Shared;
   private parts: Part[] = [];
+  private inks: THREE.Mesh[] = [];
   private inv = new THREE.Matrix4();
 
   constructor(readonly root: THREE.Object3D, min: number, max: number) {
@@ -86,6 +87,7 @@ export class Blueprint {
     lines.frustumCulled = false;
     lines.renderOrder = 2;
     object.add(lines);
+    this.inks.push(lines);
     this.parts.push(part);
     return part;
   }
@@ -96,6 +98,8 @@ export class Blueprint {
     this.shared.uInk.value = ink;
     this.root.visible = draw > 0.001 && ink > 0.001;
     for (const p of this.parts) p.object.visible = true;
+    // Once the metal covers them the lines cost time and show nothing.
+    for (const l of this.inks) l.visible = fill < 1;
   }
 
   /** Call once per rendered frame, after the root has moved. */

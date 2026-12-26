@@ -43,7 +43,7 @@ export function falconScene(start: number): Example {
     loop: (o) => ringAt(FLIGHTS - 1, 0.62, o),
   };
   return {
-    group, sheets: [b.sheet], from: start - EARLY, to: start + LENGTH - 0.04,
+    group, built: b, sheets: [b.sheet], from: start - EARLY, to: start + LENGTH - 0.04,
     axis: axisLine(S, -8, 69.8 * k + 7),
     anchors: { column: [0.785, 0.865], rise: [0, 0.02], point: (n, o) => point[n](o), height: { bottom: S.clone().setY(S.y - 1.2), top: S.clone().setY(S.y + 69.8 * k), left: S.clone().setX(S.x - 3.4) } },
     keys: [
