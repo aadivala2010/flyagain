@@ -74,6 +74,7 @@ export class Smoke {
       uFirePower: { value: 0 },
       uFireRange: { value: 40 },
       uFade: { value: 1 },
+      uFloor: { value: -1e6 },
     };
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
       uniforms: this.u, transparent: true, depthWrite: false,
@@ -93,11 +94,11 @@ export class Smoke {
           gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.);
         }`,
       fragmentShader: /* glsl */ `
-        uniform sampler2D uAtlas; uniform vec3 uKeyDir, uKey, uFill, uFire, uFireColor; uniform float uFirePower, uFireRange, uFade;
+        uniform sampler2D uAtlas; uniform vec3 uKeyDir, uKey, uFill, uFire, uFireColor; uniform float uFirePower, uFireRange, uFade, uFloor;
         varying vec2 vUv; varying vec3 vW; varying float vA; varying vec2 vRot; varying vec3 vR, vU;
         void main(){
           vec4 t = texture2D(uAtlas, vUv);
-          float a = t.b * vA * uFade;
+          float a = t.b * vA * uFade * smoothstep(uFloor - 0.5, uFloor + 7.0, vW.y);
           if (a < .003) discard;
           vec2 g = t.rg * 2. - 1.;
           g = mat2(vRot.y, vRot.x, -vRot.x, vRot.y) * g;

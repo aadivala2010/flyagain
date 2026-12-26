@@ -1,0 +1,11 @@
+<!doctype html><body style="margin:0;background:#000"><canvas id="c"></canvas><script type="module">
+import * as THREE from 'three';import {Stage} from '/src/engine/stage.ts';import {lineResolution} from '/src/engine/lines.ts';import {build} from '/src/models/craft.ts';import * as B from '/src/models/boosters.ts';import * as P from '/src/models/planes.ts';import * as L from '/src/models/places.ts';
+const q=new URLSearchParams(location.search),W=innerWidth,H=innerHeight;const s=new Stage(document.getElementById('c'));s.resize(W,H);
+const f={falcon9:B.falcon9,newGlenn:B.newGlenn,longMarch:B.longMarch,electron:B.electron,newShepard:B.newShepard,starship:B.starship,dcx:P.dcx,ss1:P.spaceShipOne};
+let names=q.get('m').split(','),x=-(names.length-1)/2*+(q.get('gap')||26);
+for(const n of names){if(f[n]){const b=build(f[n]());b.root.position.x=x;b.root.rotation.y=+(q.get('ry')||.4);s.scene.add(b.root);b.sheet.set(1,+(q.get('fill')??1));
+if(q.has('open')){if(n==='falcon9'){B.falconLegs(b.get,1);B.swing(b.get,'grid',4,0)}if(n==='newGlenn')B.swing(b.get,'leg',6,-2.2);if(n==='longMarch')B.swing(b.get,'hook',4,-1.1);if(n==='newShepard')B.swing(b.get,'leg',4,-2.4);if(n==='ss1')P.feather(b.get('tail'),1);if(b.part.upper)b.part.upper.fade.value=0}b.sheet.sync()}
+else{let o;if(n==='ship')o=L.landingShip(116,45);if(n==='net'){o=L.landingShip(144,50,false);const c=L.cableFrame(38,30);o.add(c)}if(n==='tower'){o=L.catchTower(146).root}if(n==='chute'){const c=L.parachute(7,20);c.open(1);o=c.group}o.position.x=x;o.scale.setScalar(+(q.get('os')||.6));s.scene.add(o)}
+x+=+(q.get('gap')||26)}
+const c=s.camera,d=+(q.get('d')||150),az=+(q.get('az')||0)*Math.PI/180,el=+(q.get('el')||4)*Math.PI/180,ty=+(q.get('ty')||31),tx=+(q.get('tx')||0);c.fov=28;c.near=1;c.far=3000;c.position.set(tx+Math.sin(az)*Math.cos(el)*d,ty+Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);c.lookAt(tx,ty,0);c.updateProjectionMatrix();c.updateMatrixWorld();
+s.scene.environmentIntensity=.9;s.light(new THREE.Vector3(tx,ty,0),new THREE.Vector3(-.95,.38,.35),1.7,90);s.render();document.title='ok'</script>

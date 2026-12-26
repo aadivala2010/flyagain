@@ -10,14 +10,18 @@ import { Overlay } from './engine/overlay';
 import { bakeSmoke } from './engine/smoke';
 import { QualityMonitor, Stage, TIERS } from './engine/stage';
 import { Thread } from './engine/thread';
-import { chapterStarts, filmLength, span, stops } from './film';
+import { content, type SceneId } from './content';
+import { chapterStarts, film as scenes, filmLength, span, stops } from './film';
 import { GENERIC, buildGeneric } from './models/generic';
 import { SHUTTLE, loadShuttle } from './models/shuttle';
-import { cameraKeys } from './scenes/camera';
+import { cameraKeys, chapterKeys } from './scenes/camera';
+import { closingScene } from './scenes/closing';
 import { opening } from './scenes/opening';
 import { problem } from './scenes/problem';
 import { shuttleScene } from './scenes/shuttle';
-import { drawThread } from './scenes/threads';
+import { chapterLoops, threadScript } from './scenes/threads';
+import { cast } from './scenes/cast';
+import type { Example } from './scenes/flight';
 import type { SceneRig } from './scenes/world';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -64,21 +68,30 @@ async function start() {
     left: stack.add(shuttle.boosters[0], { edge: 32 }),
     right: stack.add(shuttle.boosters[1], { edge: 32 }),
   };
-  await loaded(0.8);
+  await loaded(0.72);
 
   // ---- Scenes ----
-  const S = { problem: span('problem').start, shuttle: span('shuttle').start };
+  const S = { problem: span('problem').start, shuttle: span('shuttle').start, dcx: span('dcx').start };
   const s1 = opening(rocket, sheet);
   const s3 = problem(rocket, sheet, ghost, lines, S.problem);
   const s5 = shuttleScene(shuttle, stack, parts, S.shuttle);
   const rigs: SceneRig[] = [s1, s3, s5];
+  const examples: Partial<Record<SceneId, Example>> = {};
+  const players: typeof cast = [...cast, ['closing', closingScene(rocket, sheet)]];
+  for (let i = 0; i < players.length; i++) {
+    const [id, make] = players[i], at = span(id).start, e = make(at);
+    examples[id] = e;
+    rigs.push({ group: e.group, from: e.from, to: e.to, update: (p) => { e.update(p - at); for (const b of e.sheets) if (b.root.visible) b.sync(); }, scrim: e.scrim && ((p) => e.scrim!(p - at)), setSmoke: e.setSmoke });
+    await loaded(0.72 + (0.1 * (i + 1)) / players.length);
+  }
+  const loops = chapterLoops(), drawThread = threadScript(examples, s5);
   const thread = new Thread();
-  stage.scene.add(rocket.root, ghost.root, shuttle.root, thread.group, ...rigs.map((r) => r.group));
+  stage.scene.add(rocket.root, ghost.root, shuttle.root, thread.group, loops.group, ...rigs.map((r) => r.group));
   stage.onTier = (d) => rigs.forEach((r) => r.setSmoke?.(d));
 
   await fonts;
-  const track = new CameraTrack(cameraKeys);
-  const overlay = new Overlay({ problem: s3.anchors, shuttle: s5.anchors }, chapterStarts, filmLength);
+  const track = new CameraTrack([...cameraKeys, ...chapterKeys, ...Object.values(examples).flatMap((e) => e.keys)]);
+  const overlay = new Overlay({ problem: s3.anchors, shuttle: s5.anchors, ...Object.fromEntries(Object.entries(examples).map(([k, e]) => [k, e.anchors])) }, chapterStarts, filmLength);
 
   // ---- One frame of film, entirely decided by `pos` ----
   const scrim = document.getElementById('scrim')!;
@@ -86,16 +99,26 @@ async function start() {
   const draw = (pos: number) => {
     const w = innerWidth, h = innerHeight;
     rocket.root.visible = ghost.root.visible = shuttle.root.visible = false;
+    rocket.legs!.visible = false;
     for (const r of rigs) {
       r.group.visible = pos >= r.from && pos <= r.to;
       if (r.group.visible) r.update(pos);
     }
     for (const b of [sheet, lines, stack]) if (b.root.visible) b.sync();
     track.apply(pos, stage.camera, w, h, focus);
-    drawThread(thread, pos, S, s5);
+    drawThread(thread, pos);
+    loops.update(pos);
 
     // The key light follows the subject.
-    if (pos < 2.2) {
+    let room = 0.9;
+    const now = pos > S.dcx - 0.03 ? players.find(([id]) => examples[id]!.group.visible) : undefined;
+    if (pos > S.dcx - 0.03) {
+      if (now) {
+        const l = examples[now[0]]!.light(pos - span(now[0]).start, lightAt, lightDir);
+        stage.light(lightAt, lightDir, l.power, l.radius);
+        room = l.room ?? 0.9 * Math.min(1, l.power / 1.5);
+      }
+    } else if (pos < 2.2) {
       lightAt.copy(rocket.root.position).add(new THREE.Vector3(0, 32, 0));
       stage.light(lightAt, lightDir.set(-0.95, 0.35, 0.3), 1.7, 48);
     } else if (pos < S.shuttle - 0.3) {
@@ -106,7 +129,7 @@ async function start() {
       if (k > 0.5) shuttle.orbiter.getWorldPosition(lightAt); else lightAt.copy(shuttle.root.position).add(new THREE.Vector3(0, 28, 0));
       stage.light(lightAt, lightDir.set(lerp(-0.7, -0.35, k), lerp(0.5, 0.9, k), lerp(0.75, 0.25, k)), lerp(1.5, 1.9, k), k > 0.5 ? 30 : 44);
     }
-    stage.scene.environmentIntensity = 0.9;
+    stage.scene.environmentIntensity = room;
     let shade = 0;
     for (const r of rigs) if (r.group.visible && r.scrim) shade = Math.max(shade, r.scrim(pos));
     scrim.style.opacity = shade.toFixed(3);
@@ -127,7 +150,8 @@ async function start() {
   size();
 
   // Warm every scene once behind the loading bar, so nothing compiles mid-talk.
-  const tour = [0, 0.95, 1.2, 2, 2.9, 3.6, 4.35, 4.55, 5, 6, 6.8, 7.8, 8.35, 8.7, 9];
+  const tour = [0, 0.95, 1.2, 2, 2.9, 3.6, 4.35, 4.55, 5, 6, 6.8, 7.8, 8.35, 8.7, 9,
+    ...scenes.filter((s) => s.start >= S.dcx).flatMap((s) => (content[s.id].kind === 'chapter' ? [s.start + 0.5] : [s.start + 1.2, s.start + 1.85, s.start + s.length - 0.7, s.start + s.length - 0.4]))];
   for (let i = 0; i < tour.length; i++) {
     draw(tour[i]);
     await loaded(0.82 + (0.18 * (i + 1)) / tour.length);

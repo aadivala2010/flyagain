@@ -74,16 +74,27 @@ export class Overlay {
         tl.fromTo(no, { yPercent: 112 }, { yPercent: 0, duration: 0.2 }, at(0.05));
         tl.fromTo(lines, { yPercent: 112 }, { yPercent: 0, duration: 0.23 }, at(0.06));
         tl.to([...no, ...lines], { yPercent: -112, duration: 0.2, ease: 'power2.in' }, at(0.71));
+      } else if (c.kind === 'closing') {
+        const lines = masked(box, 'h1', '', c.lines);
+        const foot = el('footer', '', box);
+        for (const [k, v] of [['Sources', c.sources], ['Images and models', c.credits]]) {
+          const p = el('p', '', foot);
+          el('b', '', p).textContent = k;
+          p.append(v);
+        }
+        tl.set(box, { visibility: 'visible' }, at(0.8));
+        tl.fromTo(lines, { yPercent: 112 }, { yPercent: 0, duration: 0.26, stagger: 0.04 }, at(0.86));
+        tl.fromTo(foot, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: 'none' }, at(1.0));
       } else {
-        this.example(box, c, s.start, anchors[s.id]!);
-        show(at(0.7), at(2.96));
+        this.example(box, c, s.start, s.length - 3, anchors[s.id]!);
+        show(at(0.7), at(s.length - 0.04));
       }
     }
     tl.set({}, {}, length);
     this.progress();
   }
 
-  private example(box: HTMLElement, c: ExampleCopy, start: number, anchors: Anchors) {
+  private example(box: HTMLElement, c: ExampleCopy, start: number, extra: number, anchors: Anchors) {
     const tl = this.timeline;
     const words = el('div', 'words', box);
     const meta: HTMLElement[] = [];
@@ -103,7 +114,7 @@ export class Overlay {
     const a = start + 0.72;
     tl.fromTo([...meta, ...lines], { yPercent: 112 }, { yPercent: 0, duration: 0.2, stagger: 0.02 }, a);
     tl.fromTo(p, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.18, ease: 'power1.out' }, a + 0.08);
-    const z = start + 2.755;
+    const z = start + extra + 2.755;
     tl.to([...meta, ...lines], { yPercent: -112, duration: 0.17, stagger: 0.01, ease: 'power2.in' }, z);
     tl.to(p, { opacity: 0, duration: 0.12, ease: 'power1.in' }, z);
 
@@ -119,7 +130,7 @@ export class Overlay {
       });
     };
     make(c.callouts, start + 0.82, start + 1.72, anchors.column[0], anchors.rise?.[0] ?? 0);
-    make(c.after, start + 2.24, start + 2.76, anchors.column[1], anchors.rise?.[1] ?? 0);
+    make(c.after, start + extra + 2.24, start + extra + 2.76, anchors.column[1], anchors.rise?.[1] ?? 0);
     if (c.height && anchors.height) {
       const t = el('div', 'tag size', this.copy);
       t.textContent = c.height;

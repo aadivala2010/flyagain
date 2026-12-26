@@ -49,6 +49,8 @@ export interface GenericRocket {
   lower: THREE.Group;
   upper: THREE.Group;
   ink: { lower: number[]; upper: number[] };
+  /** Only shown in the last scene. */
+  legs?: THREE.Group;
 }
 
 export function buildGeneric(): GenericRocket {
@@ -110,4 +112,31 @@ export function buildGeneric(): GenericRocket {
   // The upper stage pivots about its own middle once it is free.
   root.add(lower, upper);
   return { root, lower, upper, ink };
+}
+
+/** Fold-out landing legs, for the last scene. Returned closed; call the setter with 0..1. */
+export function genericLegs() {
+  const m = (mats ??= materials()), group = new THREE.Group(), hinges: THREE.Group[] = [], struts: THREE.Mesh[] = [];
+  for (let i = 0; i < 4; i++) {
+    const turn = new THREE.Group(), hinge = new THREE.Group();
+    turn.rotation.y = (i / 4) * Math.PI * 2;
+    hinge.position.set(GENERIC.r + 0.25, 1.1, 0);
+    const leg = new THREE.Mesh(fin([[-0.42, 0], [0.42, 0], [0.24, 6.6], [-0.24, 6.6]], 0.26).rotateY(Math.PI / 2).translate(0.12, 0, 0), m.white);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.5, 0.26, 28).rotateZ(-0.62).translate(0.12, 6.7, 0), m.dark);
+    const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1, 12).translate(0, 0.5, 0), m.rib);
+    strut.position.set(GENERIC.r + 0.1, 4.6, 0);
+    hinge.add(leg, foot);
+    turn.add(hinge, strut);
+    group.add(turn);
+    hinges.push(hinge); struts.push(strut);
+  }
+  group.traverse((o) => { o.castShadow = o.receiveShadow = true; });
+  const open = (k: number) => {
+    const a = k * 2.42;
+    for (const h of hinges) h.rotation.z = -a;
+    const x = 0.15 + Math.sin(a) * 4.2, y = 1.1 + Math.cos(a) * 4.2 - 4.6;
+    for (const s of struts) { s.rotation.z = -Math.atan2(x, y); s.scale.y = Math.max(0.01, Math.hypot(x, y)); s.visible = k > 0.02; }
+  };
+  open(0);
+  return { group, open };
 }

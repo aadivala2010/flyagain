@@ -31,7 +31,8 @@ export interface ExampleCopy {
   /** Label on the height bracket, if the height is verified. */
   height?: string;
 }
-export type Copy = OpeningCopy | ChapterCopy | ExampleCopy;
+export interface ClosingCopy { kind: 'closing'; lines: string[]; sources: string; credits: string }
+export type Copy = OpeningCopy | ChapterCopy | ExampleCopy | ClosingCopy;
 
 export const content = {
   opening: {
@@ -75,6 +76,174 @@ export const content = {
       { label: 'Actual average', value: '87 days', at: 'engines' },
     ],
     height: '56 m',
+  },
+
+  dcx: {
+    kind: 'example',
+    name: ['DC-X'],
+    year: '1993',
+    reach: 'Test hops',
+    sentence: 'It took off, hovered and landed upright. It never went to space.',
+    callouts: [
+      { label: 'Body flaps', value: 'Helped it steer', at: 'flap' },
+      { label: 'Engines', value: 'Four, burning hydrogen', at: 'engine' },
+      { label: 'Legs', value: 'Four', at: 'leg' },
+    ],
+    after: [
+      { label: 'First hop', value: '59 seconds', at: 'top' },
+      { label: '24 days later', value: 'Flew again', at: 'leg' },
+    ],
+    height: '12 m',
+  },
+
+  chapter3: { kind: 'chapter', number: '3', title: ['Breakthroughs'] },
+
+  spaceshipone: {
+    kind: 'example',
+    name: ['SpaceShip', 'One'],
+    year: '2004',
+    reach: 'Suborbital',
+    sentence: 'A private spaceplane reached space twice in five days.',
+    callouts: [
+      { label: 'Cabin', value: 'One pilot on board', at: 'cabin' },
+      { label: 'Highest flight', value: '112 km', at: 'wing' },
+      { label: 'Engine', value: 'Burns rubber', at: 'engine' },
+    ],
+    after: [
+      { label: 'Tail', value: 'Folds up as a brake', at: 'tail' },
+      { label: 'Then', value: 'Glides to a runway', at: 'nose' },
+    ],
+  },
+
+  newshepard: {
+    kind: 'example',
+    name: ['New', 'Shepard'],
+    year: '2015',
+    reach: 'Suborbital',
+    sentence: 'It went to space, landed upright, then flew again two months later.',
+    callouts: [
+      { label: 'Capsule', value: 'Rides on top', at: 'capsule' },
+      { label: 'Ring fin', value: 'Keeps it steady', at: 'ring' },
+      { label: 'Engine', value: 'One, burning hydrogen', at: 'engine' },
+    ],
+    after: [
+      { label: 'Capsule', value: 'Lands by parachute', at: 'capsule' },
+      { label: 'Booster', value: 'Lands on its engine', at: 'booster' },
+    ],
+  },
+
+  electron: {
+    kind: 'example',
+    name: ['Electron'],
+    year: '2020\u20132023',
+    reach: 'Orbital',
+    sentence: 'Boosters parachuted into the sea. One recovered engine flew again.',
+    callouts: [
+      { label: 'Upper stage', value: 'Not recovered', at: 'upper' },
+      { label: 'Body', value: 'Carbon fibre', at: 'body' },
+      { label: 'Engines', value: 'Nine', at: 'engine' },
+    ],
+    after: [
+      { label: 'One engine', value: 'Flew again in 2023', at: 'one' },
+      { label: 'Booster', value: 'Recovered, not reflown', at: 'booster' },
+    ],
+  },
+
+  newglenn: {
+    kind: 'example',
+    name: ['New Glenn'],
+    year: '2025',
+    reach: 'Orbital',
+    sentence: 'A booster built for orbital missions landed on a ship.',
+    callouts: [
+      { label: 'Upper stage', value: 'Not recovered', at: 'upper' },
+      { label: 'Booster', value: 'Comes back', at: 'booster' },
+      { label: 'Engines', value: 'Seven, burning methane', at: 'engine' },
+    ],
+    after: [
+      { label: 'Same booster', value: 'Flew again in 2026', at: 'booster' },
+      { label: 'Landing ship', value: '600 km offshore', at: 'ship' },
+    ],
+    height: '98 m',
+  },
+
+  longmarch: {
+    kind: 'example',
+    name: ['Long March', '10B'],
+    year: '2026',
+    reach: 'Orbital',
+    sentence: 'No landing legs. A net on a ship caught the booster.',
+    callouts: [
+      { label: 'Upper stage', value: 'Not recovered', at: 'upper' },
+      { label: 'Hooks', value: 'Grab the net', at: 'hook' },
+      { label: 'Landing legs', value: 'None', at: 'base' },
+    ],
+    after: [
+      { label: 'Net', value: 'Steel cables', at: 'net' },
+      { label: 'Booster, caught', value: 'Not yet reflown', at: 'booster' },
+    ],
+  },
+
+  chapter4: { kind: 'chapter', number: '4', title: ['The New', 'Normal'] },
+
+  falcon: {
+    kind: 'example',
+    name: ['Falcon 9'],
+    year: 'Since 2015',
+    reach: 'Orbital',
+    sentence: 'Landing is routine. Single boosters have flown more than 30 times.',
+    callouts: [
+      { label: 'Upper stage', value: 'Not recovered', at: 'upper' },
+      { label: 'Grid fins', value: 'Steer it down', at: 'grid' },
+      { label: 'Legs', value: 'Fold out to land', at: 'leg' },
+    ],
+    after: [
+      { label: 'Each loop', value: 'One flight', at: 'loop' },
+      { label: 'One booster', value: '37 flights', at: 'booster' },
+    ],
+    height: '70 m',
+  },
+
+  starship: {
+    kind: 'example',
+    name: ['Starship'],
+    year: '2026',
+    reach: 'Orbital',
+    sentence: 'Both stages were caught. Flying both again routinely is still ahead.',
+    callouts: [
+      { label: 'Ship', value: 'Comes back too', at: 'ship' },
+      { label: 'Booster', value: '33 engines', at: 'booster' },
+    ],
+    after: [
+      { label: 'Ship', value: 'Caught 22 December', at: 'ship' },
+      { label: 'Booster', value: 'Caught 21 December', at: 'booster' },
+    ],
+    height: '124 m',
+  },
+
+  chapter5: { kind: 'chapter', number: '5', title: ['What\u2019s Next'] },
+
+  future: {
+    kind: 'example',
+    name: ['Future', 'plans'],
+    year: '',
+    reach: '',
+    sentence: 'Recover every stage, refly fast, and go farther.',
+    callouts: [
+      { label: 'Nose', value: 'Stays on, comes home too', at: 'nose' },
+      { label: 'Neutron, reusable booster', value: 'First flight expected 2027', at: 'neutron' },
+    ],
+    after: [
+      { label: 'Mars', value: 'No date yet', at: 'mars' },
+      { label: 'Moon, with crew', value: 'Landing planned 2028', at: 'moon' },
+    ],
+  },
+
+  closing: {
+    kind: 'closing',
+    lines: ['Fly', 'Again'],
+    sources: 'NASA, ESA, Blue Origin, Spaceflight Now, SpaceNews, The Space Review, Space.com, Scientific American, Astronomy, and Wikipedia\u2019s page on each vehicle. Checked December 2026.',
+    credits: 'Space Shuttle model and photographs of Earth, the Moon and Mars: NASA. All other rockets modelled for this film from published dimensions. Typeface: Geist. NASA does not endorse this film.',
   },
 } satisfies Record<string, Copy>;
 

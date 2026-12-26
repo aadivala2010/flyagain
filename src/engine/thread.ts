@@ -22,6 +22,8 @@ export interface ThreadState {
   opacity?: number;
   /** 0 = white, 1 = accent. */
   accent?: number;
+  /** From this point on the line is always accent-coloured: the way home. */
+  homeAt?: number;
   /** Dashes along the whole line; 0 = solid. */
   dash?: number;
   /** From this point on the line breaks into ever shorter dashes. */
@@ -47,14 +49,14 @@ export class Thread {
   constructor() {
     this.u = {
       uRes: lineResolution, uWidth: { value: 1.6 }, uA: { value: 0 }, uB: { value: 1 },
-      uColor: { value: new THREE.Color() }, uOpacity: { value: 1 }, uDash: { value: 0 }, uFray: { value: 1 }, uDuty: { value: 0.6 },
+      uColor: { value: new THREE.Color() }, uOpacity: { value: 1 }, uDash: { value: 0 }, uFray: { value: 1 }, uDuty: { value: 0.6 }, uHome: { value: 1 }, uHomeColor: { value: this.accent },
     };
     this.line = new THREE.Mesh(lineGeometry(this.data), new THREE.ShaderMaterial({
       uniforms: this.u, transparent: true, depthWrite: false,
       vertexShader: `${LINE_VERTEX}
         void main(){ gl_Position = lineClip(aStart, aEnd); vAlong = (float(gl_InstanceID) + position.x) / ${N}.0; vId = 0.0; }`,
       fragmentShader: `${LINE_COVERAGE}
-        uniform float uA, uB, uOpacity, uDash, uFray, uDuty; uniform vec3 uColor;
+        uniform float uA, uB, uOpacity, uDash, uFray, uDuty, uHome; uniform vec3 uColor, uHomeColor;
         void main(){
           if (vAlong < uA || vAlong > uB) discard;
           float d = uDash > 0.0 ? smoothstep(uDuty + 0.02, uDuty - 0.04, fract(vAlong * uDash)) : 1.0;
@@ -65,7 +67,7 @@ export class Thread {
           }
           float a = coverage() * uOpacity * d;
           if (a < 0.004) discard;
-          gl_FragColor = vec4(uColor, a);
+          gl_FragColor = vec4(uHome < 1.0 ? mix(uColor, uHomeColor, smoothstep(uHome - 0.012, uHome + 0.012, vAlong)) : uColor, a);
         }`,
     }));
     this.line.frustumCulled = false;
@@ -74,7 +76,7 @@ export class Thread {
   }
 
   set(s: ThreadState) {
-    const { from, to, a = 0, b = 1, opacity = 1, accent = 0, dash = 0, fray = 1, duty = 0.6, tip = 0, tipSize = 1, width = 1.6 } = s;
+    const { from, to, a = 0, b = 1, opacity = 1, accent = 0, homeAt = 1, dash = 0, fray = 1, duty = 0.6, tip = 0, tipSize = 1, width = 1.6 } = s;
     const m = clamp(s.mix ?? 0);
     this.group.visible = opacity > 0.003 || tip > 0.003;
     if (!this.group.visible) return;
@@ -88,7 +90,7 @@ export class Thread {
       this.pts[i + 1].toArray(this.data, i * 6 + 3);
     }
     (this.line.geometry.getAttribute('aStart') as THREE.InterleavedBufferAttribute).data.needsUpdate = true;
-    this.u.uA.value = a; this.u.uB.value = b; this.u.uDash.value = dash; this.u.uFray.value = fray; this.u.uDuty.value = duty;
+    this.u.uA.value = a; this.u.uB.value = b; this.u.uDash.value = dash; this.u.uFray.value = fray; this.u.uDuty.value = duty; this.u.uHome.value = homeAt;
     this.u.uOpacity.value = opacity; this.u.uWidth.value = width;
     (this.u.uColor.value as THREE.Color).copy(this.white).lerp(this.accent, accent);
     const f = clamp(b) * N, i = Math.min(N - 1, Math.floor(f));

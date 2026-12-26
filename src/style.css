@@ -29,6 +29,12 @@ body.presenting { cursor: none; }
 /* Opening */
 .opening h1 { position: absolute; left: 6.2vw; top: 50%; transform: translateY(-54%); font-weight: 200; font-size: calc(208 * var(--s)); line-height: .98; letter-spacing: -.045em; }
 
+/* Closing: the opening's twin */
+.closing h1 { position: absolute; left: 6.2vw; top: 50%; transform: translateY(-62%); font-weight: 200; font-size: calc(208 * var(--s)); line-height: .98; letter-spacing: -.045em; }
+.closing footer { position: absolute; left: 6.2vw; bottom: 5.5vh; width: 45vw; display: grid; gap: calc(12 * var(--u)); }
+.closing footer p { font-size: calc(19 * var(--u)); line-height: 1.42; color: #8d9299; }
+.closing footer b { font-weight: 400; color: #d5d8dc; margin-right: .7em; }
+
 /* Chapter titles: one style for all five */
 .chapter .no { position: absolute; left: 6.2vw; top: 11vh; font-weight: 200; font-size: calc(120 * var(--s)); line-height: 1; letter-spacing: -.03em; color: #fff; }
 .chapter h2 { position: absolute; left: 6.2vw; bottom: 11vh; font-weight: 200; font-size: calc(232 * var(--s)); line-height: .95; letter-spacing: -.05em; white-space: nowrap; }
