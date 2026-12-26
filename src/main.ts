@@ -11,7 +11,7 @@ import { bakeSmoke } from './engine/smoke';
 import { QualityMonitor, Stage, TIERS } from './engine/stage';
 import { Thread } from './engine/thread';
 import { content, type SceneId } from './content';
-import { chapterStarts, film as scenes, filmLength, span, stops } from './film';
+import { chapterStarts, film as scenes, filmLength, scrollLength, span, stops, toFilm, toScroll } from './film';
 import { GENERIC, buildGeneric } from './models/generic';
 import { SHUTTLE, loadShuttle } from './models/shuttle';
 import { cameraKeys, chapterKeys } from './scenes/camera';
@@ -155,7 +155,7 @@ async function start() {
   let screen = innerHeight, position = 0, dirty = true;
   const size = () => {
     screen = innerHeight;
-    spacer.style.height = `${(filmLength + 1) * screen}px`;
+    spacer.style.height = `${(scrollLength + 1) * screen}px`;
     stage.resize(innerWidth, innerHeight);
     overlay.resize(innerWidth, innerHeight);
     dirty = true;
@@ -176,8 +176,8 @@ async function start() {
   const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true, autoRaf: false });
   lenis.on('scroll', ScrollTrigger.update);
   const film = ScrollTrigger.create({
-    trigger: spacer, start: 0, end: () => filmLength * innerHeight, invalidateOnRefresh: true,
-    onUpdate: (s) => { position = s.progress * filmLength; },
+    trigger: spacer, start: 0, end: () => scrollLength * innerHeight, invalidateOnRefresh: true,
+    onUpdate: (s) => { position = toFilm(s.progress * scrollLength); },
   });
   gsap.ticker.lagSmoothing(0);
 
@@ -203,10 +203,10 @@ async function start() {
     size();
     lenis.resize();
     ScrollTrigger.refresh();
-    lenis.scrollTo(keep * screen, { immediate: true, force: true });
+    lenis.scrollTo(toScroll(keep) * screen, { immediate: true, force: true });
     position = keep;
     clearTimeout(settle);
-    settle = window.setTimeout(() => { lenis.resize(); film.refresh(); lenis.scrollTo(keep * innerHeight, { immediate: true, force: true }); dirty = true; }, 180);
+    settle = window.setTimeout(() => { lenis.resize(); film.refresh(); lenis.scrollTo(toScroll(keep) * innerHeight, { immediate: true, force: true }); dirty = true; }, 180);
   });
 
   // ---- Presenting keys ----
@@ -215,9 +215,10 @@ async function start() {
     const from = goal ?? position;
     const next = dir > 0 ? stops.find((s) => s > from + 0.02) ?? filmLength : [...stops].reverse().find((s) => s < from - 0.02) ?? 0;
     goal = next;
-    const distance = Math.abs(next - position);
-    lenis.scrollTo(next * screen, {
-      duration: clamp(1.1 + distance * 1.5, 1.2, 5.5),
+    const distance = Math.abs(toScroll(next) - toScroll(position));
+    const flight = distance - Math.abs(next - position); // the extra scrolling a launch adds
+    lenis.scrollTo(toScroll(next) * screen, {
+      duration: clamp(1.1 + (distance + flight) * 1.5, 1.2, 10),
       easing: (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2),
       force: true,
       onComplete: () => { goal = null; },
@@ -241,7 +242,7 @@ async function start() {
 
   if (import.meta.env.DEV || params.has('test')) {
     // Lets the screenshot checks jump to an exact moment.
-    Object.assign(window, { filmAt: (p: number) => { position = p; last = p; draw(p); }, film: { length: filmLength, stops, stage, lenis, position: () => position } });
+    Object.assign(window, { filmAt: (p: number) => { position = p; last = p; draw(p); }, film: { length: filmLength, scrollLength, toFilm, toScroll, stops, stage, lenis, position: () => position } });
   }
   draw(0);
   loader.classList.add('done');
