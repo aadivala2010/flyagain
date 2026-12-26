@@ -5,7 +5,7 @@ import { lerp, ramp } from '../engine/math';
 import { Plume } from '../engine/plume';
 import { falcon9, falconLegs } from '../models/boosters';
 import { build } from '../models/craft';
-import { Flight, axisLine, dust, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
+import { EARLY, Flight, axisLine, dust, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
 import { SITE } from './world';
 
 /** The verified flight count of the most-flown booster. Each flight is one loop. */
@@ -43,11 +43,11 @@ export function falconScene(start: number): Example {
     loop: (o) => ringAt(FLIGHTS - 1, 0.62, o),
   };
   return {
-    group, sheets: [b.sheet], from: start - 0.03, to: start + LENGTH - 0.04,
+    group, sheets: [b.sheet], from: start - EARLY, to: start + LENGTH - 0.04,
     axis: axisLine(S, -8, 69.8 * k + 7),
     anchors: { column: [0.785, 0.865], rise: [0, 0.02], point: (n, o) => point[n](o), height: { bottom: S.clone().setY(S.y - 1.2), top: S.clone().setY(S.y + 69.8 * k), left: S.clone().setX(S.x - 3.4) } },
     keys: [
-      { at: start + 0.2, t: xyz(S, 0, 32), d: 104, az: -34, el: 8, shift: [0.13, 0], flow: true },
+      { at: start + 0.1, t: xyz(S, 0, 32), d: 104, az: -34, el: 8, shift: [0.13, 0], flow: true },
       ...still(start, 0.98, 1.7, { t: xyz(S, 0, 30), d: 152, az: -18, el: 3, shift: [0.13, 0] }),
       ...follow(start, [1.83, 1.91, 1.99, 2.07, 2.15, 2.24], (t) => ({ t: xyz(f.at(t, at), 0, lerp(30, 20, ramp(1.95, 2.24, t))), d: lerp(170, 160, ramp(1.8, 2.2, t)), az: lerp(-14, -4, ramp(1.8, 2.24, t)), el: lerp(0, 4, ramp(2, 2.24, t)), shift: [0.13, 0] })),
       { at: start + 2.38, t: [S.x + LAND, DECK + 26, 0], d: 160, az: 0, el: 4, shift: [0.13, 0], flow: true },

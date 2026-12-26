@@ -19,7 +19,7 @@ import { closingScene } from './scenes/closing';
 import { opening } from './scenes/opening';
 import { problem } from './scenes/problem';
 import { shuttleScene } from './scenes/shuttle';
-import { chapterLoops, threadScript } from './scenes/threads';
+import { chapterDrawings, threadScript } from './scenes/threads';
 import { cast } from './scenes/cast';
 import type { Example } from './scenes/flight';
 import type { SceneRig } from './scenes/world';
@@ -86,9 +86,9 @@ async function start() {
     rigs.push({ group: e.group, from: e.from, to: e.to, update: (p) => { e.update(p - at); for (const b of e.sheets) if (b.root.visible) b.sync(); }, scrim: e.scrim && ((p) => e.scrim!(p - at)), setSmoke: e.setSmoke });
     await loaded(0.72 + (0.1 * (i + 1)) / players.length);
   }
-  const loops = chapterLoops(), drawThread = threadScript(examples, s5);
+  const drawings = chapterDrawings(), drawThread = threadScript(examples, s5);
   const thread = new Thread();
-  stage.scene.add(rocket.root, ghost.root, shuttle.root, thread.group, loops.group, ...rigs.map((r) => r.group));
+  stage.scene.add(rocket.root, ghost.root, shuttle.root, thread.group, drawings.group, ...rigs.map((r) => r.group));
   stage.onTier = (d) => rigs.forEach((r) => r.setSmoke?.(d));
 
   const track = new CameraTrack([...cameraKeys, ...chapterKeys, ...Object.values(examples).flatMap((e) => e.keys)]);
@@ -108,18 +108,18 @@ async function start() {
     for (const b of [sheet, lines, stack]) if (b.root.visible) b.sync();
     track.apply(pos, stage.camera, w, h, focus);
     drawThread(thread, pos);
-    loops.update(pos);
+    drawings.update(pos);
 
     // The key light follows the subject.
     let room = 0.9;
-    const now = pos > S.dcx - 0.03 ? players.find(([id]) => examples[id]!.group.visible) : undefined;
+    const now = pos > S.dcx - 0.03 ? [...players].reverse().find(([id], i, a) => examples[id]!.group.visible && (pos > span(id).start - 0.05 || i === a.length - 1 || !examples[a[i + 1][0]]!.group.visible)) : undefined;
     if (pos > S.dcx - 0.03) {
       if (now) {
         const l = examples[now[0]]!.light(pos - span(now[0]).start, lightAt, lightDir);
         stage.light(lightAt, lightDir, l.power, l.radius);
         room = l.room ?? 0.9 * Math.min(1, l.power / 1.5);
       }
-    } else if (pos < 2.2) {
+    } else if (pos < S.problem - 0.3) {
       lightAt.copy(rocket.root.position).add(new THREE.Vector3(0, 32, 0));
       stage.light(lightAt, lightDir.set(-0.95, 0.35, 0.3), 1.7, 48);
     } else if (pos < S.shuttle - 0.3) {

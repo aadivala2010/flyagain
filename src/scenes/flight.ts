@@ -16,6 +16,8 @@ export interface Example extends SceneRig {
   axis: Shape;
   /** The thread once the words are up: the flight, white out and orange home. */
   thread(t: number): ThreadState;
+  /** The line goes straight into the flight: there is no blueprint to draw first. */
+  direct?: boolean;
   keys: CameraKey[];
   sheets: Blueprint[];
   light(t: number, at: THREE.Vector3, dir: THREE.Vector3): { power: number; radius: number; room?: number };
@@ -24,13 +26,16 @@ export interface Example extends SceneRig {
 export const V = (x: number, y: number, z = 0) => new THREE.Vector3(x, y, z);
 export const axisLine = (site: THREE.Vector3, y0: number, y1: number): Shape => (u, out) => out.set(site.x, site.y + y0 + (y1 - y0) * u, site.z);
 
-/** Lines first, then metal: the same reveal for every rocket. */
+/** Scenes overlap by this much: the next outline is already being drawn as the last one leaves. */
+export const EARLY = 0.25;
+/** Lines first, then metal: how far each has got. */
+export const drawing = (t: number): [number, number] => { const d = lin(-0.23, 0.32, t); return [ramp(0, 1, d) * 0.35 + d * 0.65, lin(0.34, 0.8, t)]; };
+/** The same reveal for every rocket. */
 export function reveal(b: Built, t: number) {
-  const draw = lin(0.02, 0.5, t);
-  b.sheet.set(ramp(0, 1, draw) * 0.35 + draw * 0.65, lin(0.42, 0.84, t));
+  b.sheet.set(...drawing(t));
 }
 /** House lights: down at the end of a scene. */
-export const lights = (t: number, length = 3) => 1 - ramp(length - 0.23, length - 0.05, t);
+export const lights = (t: number, length = 3) => 1 - ramp(length - 0.23, length - 0.04, t);
 
 /** A flight: up, over and down along one smooth curve, eased at both ends. */
 export class Flight {

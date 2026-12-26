@@ -5,7 +5,7 @@ import { Plume } from '../engine/plume';
 import { starship } from '../models/boosters';
 import { build } from '../models/craft';
 import { catchTower, launchMount } from '../models/places';
-import { Flight, V, axisLine, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
+import { EARLY, Flight, V, axisLine, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
 import { SITE } from './world';
 
 const LENGTH = 3.5;
@@ -52,11 +52,11 @@ export function starshipScene(start: number): Example {
     ship: (o) => (b.get('upper').localToWorld(o.set(0, 112, 0)).add(v.set(4.2 * k, 0, 0))), booster: on(b, 'booster', 4.6, 34, 0),
   };
   return {
-    group, sheets: [b.sheet], from: start - 0.03, to: start + LENGTH - 0.04,
+    group, sheets: [b.sheet], from: start - EARLY, to: start + LENGTH - 0.04,
     axis: axisLine(S, -8, 124.4 * k + 7),
     anchors: { column: [0.785, 0.805], rise: [0, 0], point: (n, o) => point[n](o), height: { bottom: S.clone().setY(S.y - 0.8), top: S.clone().setY(S.y + 124.4 * k), left: S.clone().setX(S.x - 8.6 * k) } },
     keys: [
-      { at: start + 0.2, t: xyz(S, 0, 34), d: 106, az: -36, el: 8, shift: [0.13, 0], flow: true },
+      { at: start + 0.1, t: xyz(S, 0, 34), d: 106, az: -36, el: 8, shift: [0.13, 0], flow: true },
       ...still(start, 0.98, 1.7, { t: xyz(S, 0, 32), d: 156, az: -20, el: 3, shift: [0.13, 0] }),
       ...follow(start, [1.82, 1.89, 1.96, 2.03, 2.1, 2.18], (t) => ({ t: xyz(f.at(t, at), 0, lerp(32, 20, ramp(1.95, 2.18, t))), d: lerp(175, 180, ramp(1.8, 2.2, t)), az: lerp(-16, -6, ramp(1.8, 2.2, t)), el: 0, shift: [0.13, 0] })),
       { at: start + 2.34, t: [X, DECK + 42, 0], d: 178, az: -2, el: 3, shift: [0.13, 0], flow: true },

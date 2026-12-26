@@ -6,7 +6,7 @@ import { Smoke } from '../engine/smoke';
 import { electron } from '../models/boosters';
 import { build } from '../models/craft';
 import { parachute } from '../models/places';
-import { Flight, axisLine, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
+import { EARLY, Flight, axisLine, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
 import { SEA, SITE } from './world';
 
 /** Electron: the booster comes down under a parachute; one engine gets a second flight. */
@@ -50,11 +50,11 @@ export function electronScene(start: number): Example {
     booster: on(b, 'booster', 0.6, 4.4, 0), one: (o) => o.copy(SHOW).add(v.set(2.6, 1, 0)),
   };
   return {
-    group, sheets: [b.sheet], from: start - 0.03, to: start + 2.96,
+    group, sheets: [b.sheet], from: start - EARLY, to: start + 2.96,
     axis: axisLine(S, -8, 17.05 * k + 7),
     anchors: { column: [0.785, 0.8], rise: [0, 0.02], point: (n, o) => point[n](o) },
     keys: [
-      { at: start + 0.2, t: xyz(S, 0, 30), d: 98, az: 34, el: 8, shift: [0.13, 0], flow: true },
+      { at: start + 0.1, t: xyz(S, 0, 30), d: 98, az: 34, el: 8, shift: [0.13, 0], flow: true },
       ...still(start, 0.98, 1.7, { t: xyz(S, 0, 29.5), d: 146, az: 20, el: 3, shift: [0.13, 0] }),
       ...follow(start, [1.83, 1.91, 1.99, 2.07, 2.15, 2.23], (t) => ({ t: xyz(f.at(t, at), lerp(0, 12, ramp(1.98, 2.24, t)), lerp(28, 42, ramp(1.95, 2.2, t))), d: lerp(165, 225, ramp(1.8, 2.15, t)), az: lerp(16, 4, ramp(1.8, 2.2, t)), el: lerp(0, 5, ramp(2, 2.24, t)), shift: [0.13, 0] })),
       ...still(start, 2.4, 2.76, { t: [S.x + 32, SEA + 36, 0], d: 186, az: 2, el: 6, shift: [0.13, 0] }),

@@ -5,7 +5,7 @@ import { Plume } from '../engine/plume';
 import { longMarch, newGlenn, swing } from '../models/boosters';
 import { beam, build } from '../models/craft';
 import { cableFrame, landingShip } from '../models/places';
-import { Flight, axisLine, dust, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
+import { EARLY, Flight, axisLine, dust, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
 import { SEA, SITE } from './world';
 
 /** New Glenn: down onto the deck of a ship. */
@@ -34,11 +34,11 @@ export function newGlennScene(start: number): Example {
     upper: on(b, 'upper', 3.5, 80, 0), booster: on(b, 'booster', 3.5, 34, 0), engine: on(b, 'booster', 3.2, -0.6, 0), ship: (o) => ship.localToWorld(o.set(50, -2.5, 8)),
   };
   return {
-    group, sheets: [b.sheet], from: start - 0.03, to: start + 2.96,
+    group, sheets: [b.sheet], from: start - EARLY, to: start + 2.96,
     axis: axisLine(S, -8, 98 * k + 7),
     anchors: { column: [0.785, 0.8], rise: [0, 0.05], point: (n, o) => point[n](o), height: { bottom: S.clone().setY(S.y - 1.2), top: S.clone().setY(S.y + 98 * k), left: S.clone().setX(S.x - 7.4 * k) } },
     keys: [
-      { at: start + 0.2, t: xyz(S, 0, 32), d: 104, az: -36, el: 9, shift: [0.13, 0], flow: true },
+      { at: start + 0.1, t: xyz(S, 0, 32), d: 104, az: -36, el: 9, shift: [0.13, 0], flow: true },
       ...still(start, 0.98, 1.7, { t: xyz(S, 0, 30.5), d: 152, az: -20, el: 3, shift: [0.13, 0] }),
       ...follow(start, [1.83, 1.91, 1.99, 2.07, 2.15, 2.24], (t) => ({ t: xyz(f.at(t, at), 0, lerp(30, 19, ramp(1.95, 2.24, t))), d: lerp(170, 178, ramp(1.8, 2.2, t)), az: lerp(-16, -4, ramp(1.8, 2.24, t)), el: lerp(0, 8, ramp(2, 2.24, t)), shift: [0.13, 0] })),
       ...still(start, 2.41, 2.76, { t: [S.x + LAND, DECK + 14, 0], d: 152, az: 6, el: 10, shift: [0.15, 0] }),
@@ -108,11 +108,11 @@ export function longMarchScene(start: number): Example {
     net: (o) => deck.localToWorld(o.set(13, FRAME - 0.9, REACH)),
   };
   return {
-    group, sheets: [b.sheet], from: start - 0.03, to: start + 2.96,
+    group, sheets: [b.sheet], from: start - EARLY, to: start + 2.96,
     axis: axisLine(S, -8, 70.2 * k + 7),
     anchors: { column: [0.785, 0.845], rise: [0, 0.03], point: (n, o) => point[n](o) },
     keys: [
-      { at: start + 0.2, t: xyz(S, 0, 32), d: 104, az: 34, el: 8, shift: [0.13, 0], flow: true },
+      { at: start + 0.1, t: xyz(S, 0, 32), d: 104, az: 34, el: 8, shift: [0.13, 0], flow: true },
       ...still(start, 0.98, 1.7, { t: xyz(S, 0, 30), d: 152, az: 16, el: 3, shift: [0.13, 0] }),
       ...follow(start, [1.83, 1.91, 1.99, 2.07, 2.15, 2.24], (t) => ({ t: xyz(f.at(t, at), 0, lerp(30, 22, ramp(1.95, 2.24, t))), d: lerp(170, 160, ramp(1.8, 2.2, t)), az: lerp(14, 6, ramp(1.8, 2.24, t)), el: lerp(0, 9, ramp(2, 2.24, t)), shift: [0.13, 0] })),
       ...still(start, 2.42, 2.76, { t: [S.x + LAND, DECK + 23, 0], d: 150, az: 4, el: 13, shift: [0.155, 0] }),

@@ -14,13 +14,13 @@ export const cameraKeys: CameraKey[] = [
   { at: 1.12, t: at(SITE.pad, 0, 74), d: 150, az: -10, el: -14, fov: 36, shift: [0.2, 0], flow: true },
   { at: 1.45, t: at(SITE.chapter1, 0, -90), d: 260, az: -3, el: -6, fov: 30, shift: [0.08, 0], flow: true },
   // 3. Fly once
-  { at: p + 0.2, t: at(SITE.problem, 0, 30), d: 120, az: -34, el: 9, shift: [0.13, 0], flow: true },
+  { at: p + 0.1, t: at(SITE.problem, 0, 30), d: 120, az: -34, el: 9, shift: [0.13, 0], flow: true },
   { at: p + 0.98, t: at(SITE.problem, 0, 31.6), d: 172, az: -20, el: 3, shift: [0.13, 0] },
   { at: p + 1.7, t: at(SITE.problem, 0, 31.6), d: 172, az: -20, el: 3, shift: [0.13, 0] },
   { at: p + 2.22, t: at(SITE.problem, 12, 3), d: 300, az: -8, el: 5, shift: [0.13, 0] },
   { at: p + 2.76, t: at(SITE.problem, 12, 3), d: 300, az: -8, el: 5, shift: [0.13, 0] },
   // 5. Shuttle
-  { at: s + 0.2, t: at(SITE.shuttle, 0, 24), d: 124, az: 46, el: 8, shift: [0.13, 0], flow: true },
+  { at: s + 0.1, t: at(SITE.shuttle, 0, 24), d: 124, az: 46, el: 8, shift: [0.13, 0], flow: true },
   { at: s + 0.98, t: at(SITE.shuttle, 0, 27.6), d: 146, az: 27, el: 4, shift: [0.13, 0] },
   { at: s + 1.7, t: at(SITE.shuttle, 0, 27.6), d: 146, az: 27, el: 4, shift: [0.13, 0] },
   { at: s + 1.85, t: at(SITE.shuttle, 0, 36), d: 186, az: 25, el: 1, shift: [0.13, 0], flow: true },
@@ -32,5 +32,5 @@ export const cameraKeys: CameraKey[] = [
 ];
 
 /** Every chapter title is seen from the same place. */
-export const chapterKeys: CameraKey[] = film.filter((f) => content[f.id].kind === 'chapter').flatMap((f) => [0.3, 0.7].map((o) => (
+export const chapterKeys: CameraKey[] = film.filter((f) => content[f.id].kind === 'chapter').flatMap((f) => [0.2, 0.7].map((o) => (
   { at: f.start + o, t: at(SITE[f.id as keyof typeof SITE]), d: 300, az: 0, el: 0 })));

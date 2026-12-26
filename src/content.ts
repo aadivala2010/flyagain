@@ -229,10 +229,7 @@ export const content = {
     year: '',
     reach: '',
     sentence: 'Recover every stage, refly fast, and go farther.',
-    callouts: [
-      { label: 'Nose', value: 'Stays on, comes home too', at: 'nose' },
-      { label: 'Neutron, reusable booster', value: 'First flight expected 2027', at: 'neutron' },
-    ],
+    callouts: [],
     after: [
       { label: 'Mars', value: 'No date yet', at: 'mars' },
       { label: 'Moon, with crew', value: 'Landing planned 2028', at: 'moon' },

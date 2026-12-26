@@ -4,7 +4,7 @@ import { lin, ramp } from '../engine/math';
 import { Plume } from '../engine/plume';
 import { dcx } from '../models/planes';
 import { build } from '../models/craft';
-import { Flight, axisLine, dust, lights, on, reveal, stand, still, xyz, follow, type Example } from './flight';
+import { EARLY, Flight, axisLine, dust, lights, on, reveal, stand, still, xyz, follow, type Example } from './flight';
 import { SITE } from './world';
 
 /** DC-X: up, hover, sideways, down. The whole hop stays in frame. */
@@ -33,11 +33,11 @@ export function dcxScene(start: number): Example {
     flap: on(b, 'body', 1.75, 2.2, 0.9), engine: on(b, 'body', 1.0, -0.3, 0.8), leg: on(b, 'body', 2.3, -0.9, 0.6), top: on(b, 'body', 0.9, 9.4, 0),
   };
   return {
-    group, sheets: [b.sheet], from: start - 0.03, to: start + 2.96,
+    group, sheets: [b.sheet], from: start - EARLY, to: start + 2.96,
     axis: axisLine(S, -6, 13.24 * k + 7),
     anchors: { column: [0.79, 0.83], rise: [0.12, 0.06], point: (n, o) => anchors[n](o), height: { bottom: S.clone(), top: S.clone().setY(S.y + 13.24 * k), left: S.clone().setX(S.x - 11) } },
     keys: [
-      { at: start + 0.2, t: xyz(S, 0, 26), d: 96, az: -30, el: 10, shift: [0.13, 0], flow: true },
+      { at: start + 0.1, t: xyz(S, 0, 26), d: 96, az: -30, el: 10, shift: [0.13, 0], flow: true },
       ...still(start, 0.98, 1.7, { t: xyz(S, 0, 25), d: 132, az: -16, el: 4, shift: [0.13, 0] }),
       ...follow(start, [2.04], () => ({ t: xyz(S, 13, 38), d: 215, az: -6, el: 3, shift: [0.13, 0] })),
       ...still(start, 2.39, 2.76, { t: xyz(S, 24, 34), d: 196, az: 4, el: 4, shift: [0.13, 0] }),
@@ -56,6 +56,7 @@ export function dcxScene(start: number): Example {
       const h = at.y - S.y - foot;
       pool.u.uCentre.value.set(S.x + LAND * ramp(1.72, 2.2, t) * 0.55, 0);
       pool.u.uLight.value = ramp(0.5, 0.95, t) * lights(t);
+      pool.mesh.visible = t > 0.5; // its floor is solid black: keep it out of the last scene
       pool.u.uFire.value = 0;
       for (const [s, x] of [[lift, 0], [land, LAND]] as const) {
         s.u.uFire.value.set(S.x + x, S.y + 6, 0);

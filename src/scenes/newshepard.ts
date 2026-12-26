@@ -5,7 +5,7 @@ import { Plume } from '../engine/plume';
 import { newShepard, swing } from '../models/boosters';
 import { build } from '../models/craft';
 import { parachute } from '../models/places';
-import { Flight, axisLine, dust, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
+import { EARLY, Flight, axisLine, dust, follow, lights, on, reveal, stand, still, xyz, type Example } from './flight';
 import { SITE } from './world';
 
 /** New Shepard: straight up, capsule and booster part, both come home their own way. */
@@ -40,11 +40,11 @@ export function newShepardScene(start: number): Example {
     capsule: on(b, 'upper', 1.75, 17, 0), ring: on(b, 'booster', 1.9, 14.4, 0), engine: on(b, 'booster', 0.5, 0.5, 0), booster: on(b, 'booster', 1.9, 6, 0),
   };
   return {
-    group, sheets: [b.sheet], from: start - 0.03, to: start + 2.96,
+    group, sheets: [b.sheet], from: start - EARLY, to: start + 2.96,
     axis: axisLine(S, -6, 19.2 * k + 7),
     anchors: { column: [0.79, 0.8], rise: [0, 0], point: (n, o) => point[n](o) },
     keys: [
-      { at: start + 0.2, t: xyz(S, 0, 34), d: 104, az: -34, el: 8, shift: [0.13, 0], flow: true },
+      { at: start + 0.1, t: xyz(S, 0, 34), d: 104, az: -34, el: 8, shift: [0.13, 0], flow: true },
       ...still(start, 0.98, 1.7, { t: xyz(S, 0, 29), d: 142, az: -18, el: 4, shift: [0.13, 0] }),
       ...follow(start, [1.84, 1.93, 2.02, 2.11, 2.2], (t) => ({ t: xyz(f.at(t, at), lerp(0, 8, ramp(1.95, 2.2, t)), 30), d: lerp(170, 215, ramp(1.8, 2.05, t)), az: lerp(-14, 0, ramp(1.8, 2.2, t)), el: 0, shift: [0.13, 0] })),
       ...still(start, 2.4, 2.76, { t: xyz(S, 24, 34), d: 190, az: 3, el: 4, shift: [0.13, 0] }),

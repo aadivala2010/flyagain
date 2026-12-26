@@ -3,7 +3,7 @@ import { ease, lerp, lin, ramp } from '../engine/math';
 import { Plume } from '../engine/plume';
 import { build } from '../models/craft';
 import { feather, spaceShipOne } from '../models/planes';
-import { Flight, V, axisLine, follow, lights, reveal, still, xyz, type Example } from './flight';
+import { EARLY, Flight, V, axisLine, follow, lights, reveal, still, xyz, type Example } from './flight';
 import { SITE } from './world';
 
 /** SpaceShipOne: rocket up, fold the tail, fall like a shuttlecock, unfold, glide. */
@@ -30,11 +30,11 @@ export function spaceShipOneScene(start: number): Example {
     tail: (o) => b.get('tail').children[0].localToWorld(o.set(2.68, -2.6, 0.5)), nose: local(0, 8.3, 0),
   };
   return {
-    group, sheets: [b.sheet], from: start - 0.03, to: start + 2.97,
+    group, sheets: [b.sheet], from: start - EARLY, to: start + 2.97,
     axis: axisLine(S, 0, base + 8.5 * k + 7),
     anchors: { column: [0.808, 0.795], rise: [0, 0.03], point: (n, o) => point[n](o) },
     keys: [
-      { at: start + 0.2, t: xyz(S, 0, 26), d: 92, az: 28, el: 14, shift: [0.13, 0], flow: true },
+      { at: start + 0.1, t: xyz(S, 0, 26), d: 92, az: 28, el: 14, shift: [0.13, 0], flow: true },
       ...still(start, 0.98, 1.7, { t: xyz(S, 0, base + 20), d: 122, az: 10, el: 6, shift: [0.13, 0] }),
       ...follow(start, [1.82, 1.92, 2.02, 2.12, 2.24], (t) => ({ t: xyz(f.at(t, at), 0, 0), d: lerp(150, 142, ramp(1.82, 2.2, t)), az: lerp(8, 18, ramp(1.8, 2.3, t)), el: lerp(2, 9, ramp(1.8, 2.3, t)), shift: [0.13, 0] })),
       ...still(start, 2.41, 2.76, { t: xyz(end, 0, 8), d: 146, az: 20, el: 9, shift: [0.145, 0] }),

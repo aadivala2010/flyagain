@@ -13,8 +13,8 @@ export interface SceneSpan {
 }
 
 const LENGTH = { opening: 1.5, chapter: 1, example: 3, closing: 2 } as const;
-/** Extra scrolling for scenes with more to show. It is spent before the second hold. */
-const EXTRA: Partial<Record<SceneId, number>> = { falcon: 0.3, starship: 0.5 };
+/** Extra scrolling for scenes with more to show, less for the one that is a single picture. It is spent before the second hold. */
+const EXTRA: Partial<Record<SceneId, number>> = { falcon: 0.3, starship: 0.5, future: -1.2 };
 const HOLDS: Record<keyof typeof LENGTH, [number, number][]> = {
   opening: [[0, 0.8]],
   chapter: [[0.3, 0.7]],
@@ -43,7 +43,7 @@ export const film: SceneSpan[] = ORDER.map((id) => {
     id,
     start,
     length: LENGTH[kind] + extra,
-    holds: HOLDS[kind].map(([a, b], i) => [start + a + (i ? extra : 0), start + b + (i ? extra : 0)]),
+    holds: HOLDS[kind].map(([a, b], i): [number, number] => [start + a + (i ? extra : 0), start + b + (i ? extra : 0)]).slice(extra < 0 ? 1 : 0),
   };
 });
 

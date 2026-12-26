@@ -6,6 +6,7 @@ import type { Anchors } from '../engine/overlay';
 import { Glow, Plume } from '../engine/plume';
 import { Smoke } from '../engine/smoke';
 import { GENERIC, type GenericRocket } from '../models/generic';
+import { EARLY, drawing } from './flight';
 import { SEA, SITE, type SceneRig } from './world';
 
 const B = SITE.problem;
@@ -67,14 +68,13 @@ export function problem(a: GenericRocket, sheet: Blueprint, ghost: GenericRocket
   };
 
   return {
-    group, anchors, from: start - 0.05, to: start + 3.02,
+    group, anchors, from: start - EARLY, to: start + 3.02,
     setSmoke(d) { spray.density = trail.density = Math.max(0.6, d); },
     update(pos) {
       const t = pos - start;
       a.root.position.copy(B);
       a.root.rotation.set(0, YAW, 0);
-      const draw = lin(0.02, 0.5, t), fill = lin(0.42, 0.84, t);
-      sheet.set(ramp(0, 1, draw) * 0.35 + draw * 0.65, fill);
+      sheet.set(...drawing(t));
 
       // Staging
       const part = ease(1.72, 2.06, t);

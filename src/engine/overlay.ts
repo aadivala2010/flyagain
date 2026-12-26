@@ -70,10 +70,10 @@ export class Overlay {
       } else if (c.kind === 'chapter') {
         const no = masked(box, 'div', 'no', [c.number]);
         const lines = masked(box, 'h2', '', c.title);
-        show(at(0.04), at(0.96));
-        tl.fromTo(no, { yPercent: 112 }, { yPercent: 0, duration: 0.2 }, at(0.05));
-        tl.fromTo(lines, { yPercent: 112 }, { yPercent: 0, duration: 0.23 }, at(0.06));
-        tl.to([...no, ...lines], { yPercent: -112, duration: 0.2, ease: 'power2.in' }, at(0.71));
+        show(at(-0.05), at(0.96));
+        tl.fromTo(no, { yPercent: 112 }, { yPercent: 0, duration: 0.2 }, at(-0.04));
+        tl.fromTo(lines, { yPercent: 112 }, { yPercent: 0, duration: 0.23 }, at(-0.03));
+        tl.to([...no, ...lines], { yPercent: -128, duration: 0.2, ease: 'power2.in' }, at(0.71));
       } else if (c.kind === 'closing') {
         const lines = masked(box, 'h1', '', c.lines);
         const foot = el('footer', '', box);
@@ -119,6 +119,7 @@ export class Overlay {
     tl.to(p, { opacity: 0, duration: 0.12, ease: 'power1.in' }, z);
 
     const make = (list: Callout[], from: number, to: number, column: number, rise: number) => {
+      if (!list.length) return;
       this.sets.push({
         from, to, column, rise, anchors,
         tags: list.map((k) => {

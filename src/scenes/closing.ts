@@ -26,16 +26,17 @@ export function closingScene(rocket: GenericRocket, sheet: Blueprint) {
     const view = { d: 126, az: -16, el: -7, fov: 36, shift: [0.2, 0] as [number, number] };
     const line = (y0: number): ((u: number, o: THREE.Vector3) => void) => (u, o) => o.set(S.x, y0 + 700 * (1 - u), 0);
     return {
-      group, sheets: [], from: start - 0.03, to: start + 9,
+      group, sheets: [], from: start - 0.1, to: start + 9,
       axis: line(DECK),
       anchors: { column: [0.8, 0.8], point: (_, o) => o },
       keys: [
-        { at: start + 0.2, t: [S.x, S.y + 296, 0], d: 180, az: -8, el: -4, fov: 34, shift: [0.2, 0], flow: true },
+        { at: start + 0.04, t: [S.x, S.y + 404, 0], d: 184, az: -5, el: -3, fov: 34, shift: [0.2, 0], flow: true },
+        { at: start + 0.2, t: [S.x, S.y + 290, 0], d: 176, az: -8, el: -4, fov: 34, shift: [0.2, 0], flow: true },
         { at: start + 0.48, t: [S.x, S.y + 112, 0], d: 156, az: -13, el: -6, fov: 36, shift: [0.2, 0], flow: true },
         { at: start + 0.9, t: [S.x, S.y + 33, 0], ...view },
         { at: start + 2, t: [S.x, S.y + 33, 0], ...view },
       ],
-      light: (t, p, d) => { p.set(S.x, S.y + height(t) + 32, 0); d.set(-0.95, 0.35, 0.3); return { power: 1.7 * ramp(0, 0.12, t), radius: 48 }; },
+      light: (t, p, d) => { p.set(S.x, S.y + height(t) + 32, 0); d.set(-0.95, 0.35, 0.3); return { power: 1.7 * ramp(-0.08, 0.02, t), radius: 48 }; },
       scrim: (t) => 0.85 * ramp(0.7, 0.95, t),
       thread: (t) => ({ from: line(DECK), b: 1 - (24 / 700) * ramp(0.4, 0.8, t), accent: 1, width: 2.6, opacity: 1 }),
       setSmoke: (d) => { blast.density = Math.max(0.5, d); },
@@ -53,6 +54,7 @@ export function closingScene(rocket: GenericRocket, sheet: Blueprint) {
         flare.mesh.position.set(S.x, S.y + y + GENERIC.nozzle - 3, 0);
         flare.set(burn * 0.6, 30, 2.4);
         pool.u.uLight.value = ramp(0.42, 0.8, t);
+        pool.mesh.visible = t > 0.42;
         pool.u.uFire.value = burn * 1.6 / (1 + Math.pow(y / 40, 2));
         blast.u.uFire.value.set(S.x, DECK + 5, 0);
         blast.u.uFirePower.value = burn * 1.9 / (1 + Math.pow(y / 40, 2));

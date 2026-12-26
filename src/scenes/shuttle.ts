@@ -5,6 +5,7 @@ import { ease, lerp, lin, ramp } from '../engine/math';
 import type { Anchors } from '../engine/overlay';
 import { Plume } from '../engine/plume';
 import { SHUTTLE, type Shuttle } from '../models/shuttle';
+import { EARLY, drawing } from './flight';
 import { SITE, type SceneRig } from './world';
 
 const S = SITE.shuttle;
@@ -138,12 +139,11 @@ export function shuttleScene(m: Shuttle, sheet: Blueprint, parts: ShuttleParts, 
   };
 
   return {
-    group, anchors, path, homeAt, progress, from: start - 0.05, to: start + 3.02,
+    group, anchors, path, homeAt, progress, from: start - EARLY, to: start + 3.02,
     scrim: (pos) => ramp(1.98, 2.24, pos - start),
     update(pos) {
       const t = pos - start;
-      const draw = lin(0.02, 0.5, t);
-      sheet.set(ramp(0, 1, draw) * 0.35 + draw * 0.65, lin(0.42, 0.84, t));
+      sheet.set(...drawing(t));
       const out = 1 - ramp(2.77, 2.95, t);
 
       // Boosters, tank and orbiter climb as one; then each part lets go in turn.
