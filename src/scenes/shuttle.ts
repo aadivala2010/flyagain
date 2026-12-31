@@ -107,7 +107,8 @@ export function shuttleScene(m: Shuttle, sheet: Blueprint, parts: ShuttleParts, 
       // Nose-high glide, then the nose comes gently down.
       const flare = ramp(0.8, touch, u) * (1 - settle);
       fwd.lerp(HEADING, landed).normalize();
-      fwd.y = lerp(fwd.y, 0.19, flare); fwd.normalize();
+      fwd.y = lerp(fwd.y, 0.19, flare) - 0.055 * settle; fwd.normalize();
+      at.y -= 0.12 * settle; // it rests nose-down, turning about a point ahead of the main wheels
     }
     up.copy(Z).lerp(Y, ease(0.1, 0.4, u));
     up.addScaledVector(fwd, -up.dot(fwd)).normalize();

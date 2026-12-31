@@ -32,48 +32,42 @@ const params = new URLSearchParams(location.search);
 history.scrollRestoration = 'manual';
 
 const loader = document.getElementById('loader')!;
-const bar = loader.querySelector<HTMLElement>('.bar')!, ship = loader.querySelector<HTMLElement>('.ship')!;
+/** Let the browser catch up between heavy steps, so the page never seems frozen. */
 const breathe = () => new Promise<void>((r) => setTimeout(r, 0));
-const loaded = async (p: number) => {
-  const w = loader.querySelector<HTMLElement>('.track')!.clientWidth - 120;
-  bar.style.transform = `scaleX(${(p * w) / (w + 120)})`;
-  ship.style.transform = `translateX(${p * w}px)`;
-  await breathe();
-};
 
 async function start() {
-  await loaded(0.02);
+  await breathe();
   // The rockets carry painted lettering, so the typeface has to be there first.
   await document.fonts.load('200 100px Geist');
   await document.fonts.ready;
   const stage = new Stage(document.getElementById('stage') as HTMLCanvasElement);
-  await loaded(0.15);
+  await breathe();
   bakeSmoke(stage.renderer);
-  await loaded(0.22);
+  await breathe();
 
   // ---- Models ----
   const skipEdges = (m: THREE.Mesh) => (m.material as THREE.Material).name.startsWith('quiet');
   const rocket = buildGeneric();
-  await loaded(0.36);
+  await breathe();
   const sheet = new Blueprint(rocket.root, GENERIC.nozzle, GENERIC.top);
   sheet.add(rocket.lower, { ink: rocket.ink.lower, skipEdges });
   sheet.add(rocket.upper, { ink: rocket.ink.upper, skipEdges });
-  await loaded(0.46);
+  await breathe();
   const ghost = buildGeneric();
   const lines = new Blueprint(ghost.root, GENERIC.nozzle, GENERIC.top);
   lines.add(ghost.lower, { ink: ghost.ink.lower, skipEdges });
   lines.add(ghost.upper, { ink: ghost.ink.upper, skipEdges });
-  await loaded(0.56);
+  await breathe();
   const shuttle = await loadShuttle(`${import.meta.env.BASE_URL}models/shuttle.glb`);
-  await loaded(0.68);
+  await breathe();
   const stack = new Blueprint(shuttle.root, 0, SHUTTLE.height);
   const parts = {
-    orbiter: stack.add(shuttle.orbiter, { edge: 24 }),
+    orbiter: stack.add(shuttle.orbiter, { edge: 24, skipEdges }),
     tank: stack.add(shuttle.tank, { edge: 32 }),
     left: stack.add(shuttle.boosters[0], { edge: 32 }),
     right: stack.add(shuttle.boosters[1], { edge: 32 }),
   };
-  await loaded(0.72);
+  await breathe();
 
   // ---- Scenes ----
   const S = { problem: span('problem').start, shuttle: span('shuttle').start };
@@ -92,7 +86,7 @@ async function start() {
     const [id, make] = players[i], at = span(id).start, e = make(at, examples);
     examples[id] = e;
     rigs.push({ group: e.group, from: e.from, to: e.to, update: (p) => { e.update(p - at); for (const b of e.sheets) if (b.root.visible) b.sync(); }, scrim: e.scrim && ((p) => e.scrim!(p - at)), setSmoke: e.setSmoke });
-    await loaded(0.72 + (0.1 * (i + 1)) / players.length);
+    await breathe();
   }
   const drawings = chapterDrawings(), drawThread = threadScript(examples, s5);
   const thread = new Thread();
@@ -173,7 +167,7 @@ async function start() {
     ...scenes.slice(1).flatMap((s) => (content[s.id].kind === 'chapter' ? [s.start + 0.5] : [s.start + 1.2, s.start + 1.85, s.start + 2.1, s.start + s.length - 0.7, s.start + s.length - 0.4]))];
   for (let i = 0; i < tour.length; i++) {
     draw(tour[i]);
-    await loaded(0.82 + (0.18 * (i + 1)) / tour.length);
+    await breathe();
   }
   if (params.has('q')) { stage.setTier(clamp(Number(params.get('q')) || 0, 0, TIERS.length - 1)); }
 

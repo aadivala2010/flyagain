@@ -6,30 +6,30 @@ import { span } from '../film';
 import { EARLY, lights, still, xyz, type Example } from './flight';
 import { SITE } from './world';
 
-/** A lit globe. Earth and Moon are photographs of one side; Mars is a full map. */
+/** A lit globe. Earth and Moon are photographs of one side; Mars is a full map. `turn` rolls a photograph, or spins a map. With `low`, only its top shows, fading out below. */
 export class Globe {
   readonly mesh: THREE.Mesh;
   readonly light = { value: 0 };
-  constructor(url: string, radius: number, photo: number, air: number, turn: number, gain: number) {
+  constructor(url: string, radius: number, photo: number, air: number, turn: number, gain: number, low = -1) {
     const map = new THREE.TextureLoader().load(url);
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 8;
     map.wrapS = THREE.RepeatWrapping;
     this.mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 96, 64), new THREE.ShaderMaterial({
-      uniforms: { uMap: { value: map }, uLight: this.light, uPhoto: { value: photo }, uAir: { value: air }, uTurn: { value: turn }, uGain: { value: gain } },
+      uniforms: { uMap: { value: map }, uLight: this.light, uPhoto: { value: photo }, uAir: { value: air }, uTurn: { value: turn }, uGain: { value: gain }, uLow: { value: low } },
       vertexShader: `varying vec3 vN; varying vec3 vV; varying vec2 vUv; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }`,
       fragmentShader: /* glsl */ `
-        uniform sampler2D uMap; uniform float uLight, uPhoto, uAir, uTurn, uGain; varying vec3 vN, vV; varying vec2 vUv;
+        uniform sampler2D uMap; uniform float uLight, uPhoto, uAir, uTurn, uGain, uLow; varying vec3 vN, vV; varying vec2 vUv;
         void main(){
           vec3 n = normalize(vN), v = normalize(vV);
           vec3 right = normalize(cross(vec3(0., 1., 0.), v)), up = cross(v, right);
-          vec2 disc = vec2(dot(n, right), dot(n, up)) * uPhoto * .5 + .5;
+          vec2 disc = mat2(cos(uTurn), sin(uTurn), -sin(uTurn), cos(uTurn)) * vec2(dot(n, right), dot(n, up)) * uPhoto * .5 + .5;
           vec3 c = texture2D(uMap, uPhoto > 0. ? disc : vec2(vUv.x + uTurn, vUv.y)).rgb;
           vec3 l = normalize(vec3(-.72, .42, .55));
           float d = smoothstep(-.12, .75, dot(n, l));
           float rim = pow(1. - max(dot(n, v), 0.), 3.);
           c = c * d * uGain + vec3(.2, .45, 1.) * rim * uAir * smoothstep(-.1, .6, dot(n, l));
-          gl_FragColor = vec4(c * uLight, 1.);
+          gl_FragColor = vec4(c * uLight * (uLow > 0. ? smoothstep(uLow, mix(uLow, 1., .66), n.y) : 1.), 1.);
         }`,
     }));
   }
