@@ -13,8 +13,8 @@ export interface SceneSpan {
 }
 
 const LENGTH = { opening: 1.5, chapter: 1, example: 3, finale: 4, closing: 2 } as const;
-/** Extra scrolling for scenes with more to show, less for the one that is a single picture. It is spent before the second hold. */
-const EXTRA: Partial<Record<SceneId, number>> = { falcon: 0.3, starship: 0.5, future: -1.2 };
+/** Extra scrolling for scenes with more to show, less for those that are a single picture. It is spent before the second hold. */
+const EXTRA: Partial<Record<SceneId, number>> = { falcon: 0.3, starship: 0.5, howto: -1.2, future: -1.2, ahead: -1.2 };
 const HOLDS: Record<keyof typeof LENGTH, [number, number][]> = {
   opening: [[0, 0.8]],
   chapter: [[0.3, 0.7]],
@@ -26,11 +26,12 @@ const HOLDS: Record<keyof typeof LENGTH, [number, number][]> = {
 /** Exact running order. */
 const ORDER: SceneId[] = [
   'opening',
-  'chapter1', 'problem',
+  'dream', 'fiction',
+  'chapter1', 'problem', 'howto',
   'chapter2', 'shuttle', 'dcx',
   'chapter3', 'spaceshipone', 'newshepard', 'electron', 'newglenn', 'longmarch',
-  'chapter4', 'falcon', 'starship',
-  'chapter5', 'future',
+  'chapter4', 'falcon', 'uses', 'starship',
+  'chapter5', 'future', 'ahead',
   'finale',
   'closing',
 ];
@@ -55,6 +56,7 @@ export const filmLength = cursor;
 const SLOW = 2.5;
 /** The flights: from one still zone to the next. The opening's launch runs into the first chapter. */
 const flights = film.flatMap((s, i): [number, number][] => {
+  if (s.id === 'uses') return []; // nothing flies there
   const h = content[s.id].kind === 'opening' ? [...s.holds, ...film[i + 1].holds] : s.holds;
   return h.slice(1).map(([a], k) => [h[k][1], a]);
 });

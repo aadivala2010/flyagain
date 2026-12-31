@@ -66,7 +66,7 @@ export function starshipScene(start: number): Example {
       { at: start + 2.6, t: [X + 6, DECK + 46, 0], d: 196, az: 6, el: 4, shift: [0.13, 0], flow: true },
       ...still(start, 2.9, LENGTH - 0.24, { t: [X + 8, DECK + 40, 0], d: 196, az: 10, el: 5, shift: [0.13, 0] }),
     ],
-    light: (t, p, d) => { if (t < 2.05) b.get('booster').getWorldPosition(p).add(v.set(0, 32, 0)); else p.set(X + 8, DECK + 48, 0); d.set(-0.7, 0.5, 0.65); return { power: 1.5 * lights(t, LENGTH), radius: t < 2.05 ? 52 : 78 }; },
+    light: (t, p, d) => { if (t < 2.05) b.get('booster').getWorldPosition(p).add(v.set(0, 32, 0)); else p.set(X + 8, DECK + 48, 0); d.set(-0.7, 0.5, 0.65); return { power: 2.6 * lights(t, LENGTH), radius: t < 2.05 ? 52 : 78, room: 1.5 * lights(t, LENGTH) }; },
     scrim: (t) => ramp(2.05, 2.25, t),
     setSmoke: (d) => { blast.density = pad.smoke.density = Math.max(0.6, d); },
     // First the booster's way home, then the ship's.
@@ -83,7 +83,7 @@ export function starshipScene(start: number): Example {
       at.x = lerp(at.x, parkedX, aside);
       stand(b, 'booster', at, f.lean(t, 0.3), lerp(YAW, Math.PI / 2, ramp(1.95, 2.15, t)));
       if (t < 2.3) {
-        stand(b, 'upper', t < SEP ? at : up, f.lean(Math.min(t, SEP), 0.3) - 0.25 * ramp(SEP, SEP + 0.2, t), YAW);
+        stand(b, 'upper', t < SEP ? at : up, f.lean(Math.min(t, SEP), 0.3) - 0.25 * ramp(SEP, SEP + 0.2, t), YAW + Math.PI);
         b.part.upper.fade.value = 1 - ramp(SEP + 0.14, SEP + 0.24, t);
       } else {
         // Belly first through the air, then upright at the last moment.

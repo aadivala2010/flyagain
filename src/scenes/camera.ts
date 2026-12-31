@@ -12,7 +12,7 @@ export const cameraKeys: CameraKey[] = [
   { at: 0, t: at(SITE.pad, 0, 31), d: 122, az: -16, el: -9, fov: 36, shift: [0.2, 0] },
   { at: 0.82, t: at(SITE.pad, 0, 31), d: 122, az: -16, el: -9, fov: 36, shift: [0.2, 0] },
   { at: 1.12, t: at(SITE.pad, 0, 74), d: 150, az: -10, el: -14, fov: 36, shift: [0.2, 0], flow: true },
-  { at: 1.45, t: at(SITE.chapter1, 0, -90), d: 260, az: -3, el: -6, fov: 30, shift: [0.08, 0], flow: true },
+  { at: 1.45, t: at(SITE.dream, 0, -90), d: 260, az: -3, el: -6, fov: 30, shift: [0.08, 0], flow: true },
   // 3. Fly once
   { at: p + 0.1, t: at(SITE.problem, 0, 30), d: 120, az: -34, el: 9, shift: [0.13, 0], flow: true },
   { at: p + 0.98, t: at(SITE.problem, 0, 31.6), d: 172, az: -20, el: 3, shift: [0.13, 0] },

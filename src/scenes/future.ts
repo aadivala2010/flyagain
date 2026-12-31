@@ -7,7 +7,7 @@ import { EARLY, lights, still, xyz, type Example } from './flight';
 import { SITE } from './world';
 
 /** A lit globe. Earth and Moon are photographs of one side; Mars is a full map. */
-class Globe {
+export class Globe {
   readonly mesh: THREE.Mesh;
   readonly light = { value: 0 };
   constructor(url: string, radius: number, photo: number, air: number, turn: number, gain: number) {

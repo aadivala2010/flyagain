@@ -76,7 +76,7 @@ async function start() {
   await loaded(0.72);
 
   // ---- Scenes ----
-  const S = { problem: span('problem').start, shuttle: span('shuttle').start, dcx: span('dcx').start };
+  const S = { problem: span('problem').start, shuttle: span('shuttle').start };
   const s1 = opening(rocket, sheet);
   const s3 = problem(rocket, sheet, ghost, lines, S.problem);
   const s5 = shuttleScene(shuttle, stack, parts, S.shuttle);
@@ -89,7 +89,7 @@ async function start() {
     ['closing', closingScene(rocket, sheet)],
   ];
   for (let i = 0; i < players.length; i++) {
-    const [id, make] = players[i], at = span(id).start, e = make(at);
+    const [id, make] = players[i], at = span(id).start, e = make(at, examples);
     examples[id] = e;
     rigs.push({ group: e.group, from: e.from, to: e.to, update: (p) => { e.update(p - at); for (const b of e.sheets) if (b.root.visible) b.sync(); }, scrim: e.scrim && ((p) => e.scrim!(p - at)), setSmoke: e.setSmoke });
     await loaded(0.72 + (0.1 * (i + 1)) / players.length);
@@ -123,13 +123,13 @@ async function start() {
 
     // The key light follows the subject.
     let room = 0.9;
-    const now = pos > S.dcx - 0.03 ? [...players].reverse().find(([id], i, a) => examples[id]!.group.visible && (pos > span(id).start - 0.05 || i === a.length - 1 || !examples[a[i + 1][0]]!.group.visible)) : undefined;
-    if (pos > S.dcx - 0.03) {
-      if (now) {
-        const l = examples[now[0]]!.light(pos - span(now[0]).start, lightAt, lightDir);
-        stage.light(lightAt, lightDir, l.power, l.radius);
-        room = l.room ?? 0.9 * Math.min(1, l.power / 1.5);
-      }
+    // The scene we are in lights itself. Between two of them, the next one does.
+    const i = Math.max(0, scenes.filter((s) => pos > s.start - 0.05).length - 1), here = examples[scenes[i].id], next = examples[scenes[i + 1]?.id];
+    const [lit, from] = here?.group.visible ? [here, scenes[i].start] : content[scenes[i].id].kind !== 'example' && next?.group.visible ? [next, scenes[i + 1].start] : [];
+    if (lit) {
+      const l = lit.light(pos - from!, lightAt, lightDir);
+      stage.light(lightAt, lightDir, l.power, l.radius);
+      room = l.room ?? 0.9 * Math.min(1, l.power / 1.5);
     } else if (pos < S.problem - 0.3) {
       lightAt.copy(rocket.root.position).add(new THREE.Vector3(0, 32, 0));
       stage.light(lightAt, lightDir.set(-0.95, 0.35, 0.3), 1.7, 48);
@@ -169,8 +169,8 @@ async function start() {
   size();
 
   // Warm every scene once behind the loading bar, so nothing compiles mid-talk.
-  const tour = [0, 0.95, 1.2, 2, 2.9, 3.6, 4.35, 4.55, 5, 6, 6.8, 7.8, 8.35, 8.7, 9,
-    ...scenes.filter((s) => s.start >= S.dcx).flatMap((s) => (content[s.id].kind === 'chapter' ? [s.start + 0.5] : [s.start + 1.2, s.start + 1.85, s.start + s.length - 0.7, s.start + s.length - 0.4]))];
+  const tour = [0, 0.95, 1.2,
+    ...scenes.slice(1).flatMap((s) => (content[s.id].kind === 'chapter' ? [s.start + 0.5] : [s.start + 1.2, s.start + 1.85, s.start + 2.1, s.start + s.length - 0.7, s.start + s.length - 0.4]))];
   for (let i = 0; i < tour.length; i++) {
     draw(tour[i]);
     await loaded(0.82 + (0.18 * (i + 1)) / tour.length);

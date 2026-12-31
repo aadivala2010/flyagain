@@ -8,6 +8,7 @@ import { content } from '../content';
 import { film, span } from '../film';
 import { GENERIC } from '../models/generic';
 import { SHUTTLE } from '../models/shuttle';
+import { STORYBOOK_FIN, storybookHull } from '../models/storybook';
 import { axisLine, type Example } from './flight';
 import { ascent } from './opening';
 import { fallPath } from './problem';
@@ -32,25 +33,29 @@ const curve = (pts: Pt[]) => {
 };
 
 /**
- * Chapter drawings. The same plain rocket on the same ground, five times, and
- * each time a little more of the story has come true.
+ * Chapter drawings. First the dream, all in dashes. Then the same plain rocket
+ * on the same ground, five times, and each time a little more has come true.
  */
 const G = -0.78, TALL = 0.52;
 
-/** 1: it leaves for good. Where rockets stood there are only empty outlines. */
+/** 1: it comes home, but only on paper. */
+const DREAMT: Pt = [1.2, G];
+const DREAM = curve([[0.52, G], [0.53, -0.2], [0.62, 0.4], [0.86, 0.74], [1.1, 0.62], [1.19, 0.4], [1.2, 0.2]]);
+const dreamt = chapter(SITE.dream, DREAM);
+/** 2: it leaves for good. Where rockets stood there are only empty outlines. */
 const AWAY: Pt = [1.56, 0.3];
 const away = chapter(SITE.chapter1, curve([[1.36, G], [1.37, -0.45], [1.43, -0.05], [AWAY[0] + 0.012, AWAY[1] + 0.03]]));
-/** 2: it comes back, but falls over. The way home breaks up. */
+/** 3: it comes back, but falls over. The way home breaks up. */
 const TOPPLE = 0.62, FELL: Pt = [1.3, G + 0.08];
 const broken = chapter(SITE.chapter2, curve([[0.6, G], [0.63, -0.15], [0.8, 0.5], [1.07, 0.74], [1.36, 0.52], [1.55, 0.1], [1.6, -0.24]]));
-/** 3: it stands where it landed. */
+/** 4: it stands where it landed. */
 const STAND: Pt = [1.5, G];
 const LANDED = curve([[1.1, G], [1.11, -0.2], [1.17, 0.42], [1.3, 0.74], [1.43, 0.42], [1.495, 0], [1.5, G + TALL]]);
 const landed = chapter(SITE.chapter3, LANDED);
-/** 4: the same rocket, flight after flight. */
+/** 5: the same rocket, flight after flight. */
 const HOME: Pt = [0.95, G], RING = (i: number) => 0.3 + 0.06 * i;
 const again = chapter(SITE.chapter4, loop(...HOME, RING(0)));
-/** 5: it stands on another world. Only a plan, so the way there and back is dashed. */
+/** 6: it stands on another world. Only a plan, so the way there and back is dashed. */
 const WORLD = { x: 1.24, y: -2.08, r: 1.48 }, MOONED: Pt = [WORLD.x, WORLD.y + WORLD.r], EARTH = { x: 0.74, y: 0.55, r: 0.15 };
 const NOSE: Pt = [MOONED[0], MOONED[1] + TALL];
 const FURTHER = curve([[0.9, 0.6], [1.08, 0.64], [1.23, 0.5], [1.285, 0.24], NOSE, [1.17, 0.13], [1.03, 0.3], [0.84, 0.44]]);
@@ -61,7 +66,16 @@ const where = (f: (u: number) => Pt, score: (p: Pt) => number) => { let best = -
 const arc = (x: number, y: number, rx: number, ry: number, a: number, b: number, n = 48): Pt[] => Array.from({ length: n + 1 }, (_, i) => { const t = a + ((b - a) * i) / n; return [x + rx * Math.cos(t), y + ry * Math.sin(t)]; });
 const ground = (x0: number, x1: number): Stroke => ({ pts: [[x0, G], [x1, G]], from: 0, to: 0.4, alpha: 0.6 });
 const crater = (x: number, down: number, r: number): Stroke => ({ pts: arc(x, WORLD.y + Math.sqrt(WORLD.r ** 2 - (x - WORLD.x) ** 2) - down, r, r * 0.26, 0, Math.PI * 2), from: 0.35, to: 0.7, alpha: 0.6 });
+/** The storybook rocket, flat: hull, a fin each side and one facing us, and two portholes. */
+const storybook = ([x, y]: Pt, h: number): Stroke[] => {
+  const k = h / 62, at = ([a, b]: Pt): Pt => [x + a * k, y + b * k], flip = (p: Pt[]) => p.map(([a, b]): Pt => [-a, b]), hull = storybookHull();
+  return [
+    [...hull, ...flip([...hull].reverse()), hull[0]], STORYBOOK_FIN, flip(STORYBOOK_FIN), [[0, 22], [0.7, 16], [0.8, 0], [-0.8, 0], [-0.7, 16], [0, 22]] as Pt[],
+    arc(0, 41, 1.9, 1.9, 0, Math.PI * 2, 28), arc(0, 34, 1.4, 1.4, 0, Math.PI * 2, 24),
+  ].map((pts, i): Stroke => ({ pts: pts.map(at), dash: 0.022, from: i ? 0.4 : 0.1, to: i ? 1 : 0.7 }));
+};
 const DRAWN: [SceneId, Stroke[]][] = [
+  ['dream', [ground(0.4, 1.72), ...storybook(DREAMT, 0.98)]],
   ['chapter1', [
     ground(0.7, 1.7),
     ...[0.84, 1.1, 1.36].flatMap((x, i) => rocketStrokes(x, G, TALL, { dash: 0.022, alpha: 0.42 + 0.14 * i, from: 0.1 + 0.12 * i, to: 0.55 + 0.12 * i })),
@@ -103,6 +117,7 @@ const ARRIVE: Record<string, Partial<ThreadState>> = { example: { width: 1.4 }, 
 
 interface Beat { arrive: ThreadState; leave(t: number): ThreadState }
 const CHAPTER: Partial<Record<SceneId, ThreadState>> = {
+  dream: { from: dreamt, homeAt: where(DREAM, (p) => p[1]), dash: 40, width: 2.6 },
   chapter1: { from: away, width: 2.8 },
   chapter2: { from: broken, fray: 0.5, width: 2.8 },
   chapter3: { from: landed, homeAt: where(LANDED, (p) => p[1]), width: 2.8 },

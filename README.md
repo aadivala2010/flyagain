@@ -37,8 +37,8 @@ In Vercel, import the repository and set **Root Directory** to `fly-again`. Ever
 
 ## Credits
 
-- Space Shuttle model: NASA 3D Resources, adapted (insignia removed, side panels and colours repaired, landing gear added). NASA does not endorse this project.
+- Space Shuttle model: NASA 3D Resources, adapted (insignia removed, side panels and colors repaired, landing gear added). NASA does not endorse this project.
 - Earth, Moon and Mars photographs: NASA.
-- Every other rocket, ship and tower was modelled for this film from published dimensions and photographs. Names painted on them belong to their makers, who have no part in this project.
+- Every other rocket, ship and tower was modeled for this film from published dimensions and photographs. Names painted on them belong to their makers, who have no part in this project.
 - Typeface: Geist, SIL Open Font License.
 - Built with Three.js, GSAP and Lenis.

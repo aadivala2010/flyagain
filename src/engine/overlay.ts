@@ -38,9 +38,12 @@ export interface Anchors {
   rise?: [number, number];
 }
 
-interface Tag { box: HTMLElement; path: Element; dot: Element; name: string; h: number; live: boolean }
+interface Tag { box: HTMLElement; path: Element; dot: Element; name: string; h: number; w: number; live: boolean }
 interface TagSet { tags: Tag[]; column: number; rise: number; from: number; to: number; anchors: Anchors }
 interface Bracket { box: HTMLElement; path: Element; from: number; to: number; anchors: Anchors; w: number }
+
+/** Words written right beside a point of a drawing. */
+interface Step { box: HTMLElement; at: string; from: number; to: number; anchors: Anchors; h: number; w: number }
 
 /** A name centred under something. */
 interface Name { box: HTMLElement; w: number; at: string; spans: [number, number][]; anchors: Anchors }
@@ -50,6 +53,7 @@ export class Overlay {
   private sets: TagSet[] = [];
   private brackets: Bracket[] = [];
   private names: Name[] = [];
+  private steps: Step[] = [];
   private v = new THREE.Vector3();
   private marks = document.getElementById('marks')!;
   private copy = document.getElementById('copy')!;
@@ -68,7 +72,10 @@ export class Overlay {
       };
       if (c.kind === 'opening') {
         const lines = masked(box, 'h1', '', c.lines);
+        const tag = el('p', '', box);
+        tag.textContent = c.tagline;
         gsap.set(box, { visibility: 'visible' });
+        tl.to(tag, { opacity: 0, duration: 0.12, ease: 'power1.in' }, at(0.8));
         tl.set(box, { visibility: 'hidden' }, at(1.12));
         tl.to(lines, { yPercent: -112, duration: 0.24, stagger: 0.04, ease: 'power2.in' }, at(0.8));
       } else if (c.kind === 'chapter') {
@@ -128,7 +135,7 @@ export class Overlay {
       el('span', '', row).textContent = c.year;
       row.append('\u2002');
       el('span', '', row).textContent = c.reach;
-      (row.lastChild as HTMLElement).style.color = '#9aa0a8';
+      (row.lastChild as HTMLElement).style.color = '#b6bbc2';
       meta.push(row);
     }
     const lines = masked(words, 'h2', '', c.name);
@@ -149,10 +156,22 @@ export class Overlay {
           const t = el('div', 'tag', this.copy);
           el('small', '', t).textContent = k.label;
           el('b', '', t).textContent = k.value;
-          return { box: t, path: svg('path', 'lead', this.marks), dot: svg('circle', '', this.marks), name: k.at, h: 0, live: true };
+          return { box: t, path: svg('path', 'lead', this.marks), dot: svg('circle', '', this.marks), name: k.at, h: 0, w: 0, live: true };
         }),
       });
     };
+    c.steps?.forEach((k, i) => {
+      const t = el('div', 'tag', this.copy);
+      el('b', '', t).textContent = k.value;
+      el('small', '', t).textContent = k.label;
+      this.steps.push({ box: t, at: k.at, h: 0, w: 0, from: start + extra + 1.6 + 0.12 * i, to: start + extra + 2.76, anchors });
+    });
+    if (c.source) {
+      const s = el('p', 'source', box);
+      s.textContent = `Source: ${c.source}`;
+      tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: 'none' }, a + 0.12);
+      tl.to(s, { opacity: 0, duration: 0.12, ease: 'none' }, z);
+    }
     make(c.callouts, start + 0.82, start + 1.72, anchors.column[0], anchors.rise?.[0] ?? 0);
     make(c.after, start + extra + 2.24, start + extra + 2.76, anchors.column[1], anchors.rise?.[1] ?? 0);
     if (c.height && anchors.height) {
@@ -178,7 +197,8 @@ export class Overlay {
     document.documentElement.style.setProperty('--u', `${this.u}px`);
     document.documentElement.style.setProperty('--s', `${Math.min(w / 1920, h / 1080)}px`);
     this.marks.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    for (const s of this.sets) for (const t of s.tags) t.h = t.box.offsetHeight;
+    for (const s of this.sets) for (const t of s.tags) { t.h = t.box.offsetHeight; t.w = t.box.offsetWidth; }
+    for (const s of this.steps) { s.h = s.box.offsetHeight; s.w = s.box.offsetWidth; }
     for (const b of [...this.brackets, ...this.names]) b.w = b.box.offsetWidth;
   }
 
@@ -201,7 +221,7 @@ export class Overlay {
         const need = gap - (ys[i] - ys[i - 1]);
         if (need > 0) { ys[i - 1] -= need / 2; ys[i] += need / 2; }
       }
-      const x = s.column * w;
+      const x = Math.min(s.column * w, w - Math.max(...s.tags.map((t) => t.w)) - 44 * this.u);
       s.tags.forEach((t, i) => {
         t.live = true;
         const p = ramp(s.from + i * 0.025, s.from + 0.13 + i * 0.025, pos) * (1 - ramp(s.to, s.to + 0.08, pos));
@@ -233,6 +253,15 @@ export class Overlay {
       b.box.style.visibility = 'visible';
       b.box.style.opacity = `${lin(0.5, 1, p)}`;
       b.box.style.transform = `translate(${Math.round(x - b.w - 18 * this.u)}px, ${Math.round(mid - 14 * this.u)}px)`;
+    }
+    for (const s of this.steps) {
+      const o = ramp(s.from, s.from + 0.16, pos) * (1 - ramp(s.to, s.to + 0.08, pos));
+      s.box.style.visibility = o > 0 ? 'visible' : 'hidden';
+      if (o <= 0) continue;
+      s.anchors.point(s.at, this.v);
+      const [x, y] = this.project(cam, w, h);
+      s.box.style.opacity = `${o}`;
+      s.box.style.transform = `translate(${Math.round(Math.min(x, w - s.w - 44 * this.u))}px, ${Math.round(y - s.h / 2)}px)`;
     }
     for (const n of this.names) {
       const o = Math.max(...n.spans.map(([a, b]) => ramp(a, a + 0.14, pos) * (1 - ramp(b, b + 0.08, pos))));

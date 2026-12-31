@@ -15,7 +15,7 @@ export interface Callout {
   at: string;
 }
 
-export interface OpeningCopy { kind: 'opening'; lines: string[] }
+export interface OpeningCopy { kind: 'opening'; lines: string[]; tagline: string }
 export interface ChapterCopy { kind: 'chapter'; number: string; title: string[] }
 export interface ExampleCopy {
   kind: 'example';
@@ -28,6 +28,10 @@ export interface ExampleCopy {
   callouts: Callout[];
   /** Shown in the second hold, once it has come home (or been lost). */
   after: Callout[];
+  /** Shown in the second hold, written right beside points of a drawing. `value` is the step, `label` explains it. */
+  steps?: Callout[];
+  /** Where the facts come from: small, bottom left. */
+  source?: string;
   /** Label on the height bracket, if the height is verified. */
   height?: string;
 }
@@ -46,9 +50,30 @@ export const content = {
   opening: {
     kind: 'opening',
     lines: ['Reusable', 'Rockets'],
+    tagline: 'Once science fiction. Now real.',
   },
 
-  chapter1: { kind: 'chapter', number: '1', title: ['The Problem'] },
+  dream: { kind: 'chapter', number: '1', title: ['Science', 'Fiction'] },
+
+  fiction: {
+    kind: 'example',
+    name: ['The dream'],
+    year: '1865\u20131954',
+    reach: 'Fiction',
+    sentence: 'Storybook rockets flew to the Moon, landed upright and came home.',
+    callouts: [
+      { label: 'Jules Verne, 1865', value: 'A Moon trip from Florida', at: 'nose' },
+      { label: 'Tintin, 1954', value: 'Flips, then engine brakes', at: 'body' },
+      { label: 'Destination Moon, 1950', value: 'Lands tail first', at: 'fin' },
+    ],
+    after: [
+      { label: 'In fiction, 1950', value: 'Landed upright', at: 'story' },
+      { label: 'Falcon 9, 2015', value: 'Did it for real', at: 'real' },
+    ],
+    source: 'Verne, From the Earth to the Moon (1865). Destination Moon, film (1950). Herg\u00e9, Explorers on the Moon (1954).',
+  },
+
+  chapter1: { kind: 'chapter', number: '2', title: ['The Problem'] },
 
   problem: {
     kind: 'example',
@@ -66,7 +91,25 @@ export const content = {
     ],
   },
 
-  chapter2: { kind: 'chapter', number: '2', title: ['First Tries'] },
+  howto: {
+    kind: 'example',
+    name: ['The fix:', 'fly it home'],
+    year: '',
+    reach: '',
+    sentence: 'Save some fuel, turn around, and use the engines as brakes.',
+    callouts: [],
+    after: [],
+    steps: [
+      { label: 'The top part flies on', value: '1  Separate', at: 'separate' },
+      { label: 'Small jets turn it around', value: '2  Flip', at: 'flip' },
+      { label: 'Engines push against the fall', value: '3  Slow down', at: 'slow' },
+      { label: 'Fins guide it', value: '4  Steer', at: 'steer' },
+      { label: 'One last burn, legs out', value: '5  Land', at: 'land' },
+    ],
+    source: 'Blackmore, \u201cAutonomous Precision Landing of Space Rockets,\u201d National Academies (2016). Simplified, not to scale.',
+  },
+
+  chapter2: { kind: 'chapter', number: '3', title: ['First Tries'] },
 
   shuttle: {
     kind: 'example',
@@ -81,8 +124,9 @@ export const content = {
     ],
     after: [
       { label: 'Planned turnaround', value: '160 hours', at: 'fin' },
-      { label: 'Actual average', value: '87 days', at: 'engines' },
+      { label: 'Average by 1991', value: 'About 160 days', at: 'engines' },
     ],
+    source: 'NASA, STS Ground Operations (NTRS 19850008617). GAO, Space Shuttle report NSIAD-92-32 (1991).',
     height: '56 m',
   },
 
@@ -101,10 +145,11 @@ export const content = {
       { label: 'First hop', value: '59 seconds', at: 'top' },
       { label: '24 days later', value: 'Flew again', at: 'leg' },
     ],
+    source: 'Wikipedia, \u201cMcDonnell Douglas DC-X.\u201d',
     height: '12 m',
   },
 
-  chapter3: { kind: 'chapter', number: '3', title: ['Breakthroughs'] },
+  chapter3: { kind: 'chapter', number: '4', title: ['Breakthroughs'] },
 
   spaceshipone: {
     kind: 'example',
@@ -121,6 +166,7 @@ export const content = {
       { label: 'Tail', value: 'Folds up as a brake', at: 'tail' },
       { label: 'Then', value: 'Glides to a runway', at: 'nose' },
     ],
+    source: 'Wikipedia, \u201cSpaceShipOne.\u201d',
   },
 
   newshepard: {
@@ -138,6 +184,7 @@ export const content = {
       { label: 'Capsule', value: 'Lands by parachute', at: 'capsule' },
       { label: 'Booster', value: 'Lands on its engine', at: 'booster' },
     ],
+    source: 'Space.com, \u201cBlue Origin Launches Rocket Into Space and Lands It Safely for 2nd Time\u201d (Jan 2016).',
   },
 
   electron: {
@@ -148,13 +195,14 @@ export const content = {
     sentence: 'Boosters parachuted into the sea. One recovered engine flew again.',
     callouts: [
       { label: 'Upper stage', value: 'Not recovered', at: 'upper' },
-      { label: 'Body', value: 'Carbon fibre', at: 'body' },
+      { label: 'Body', value: 'Carbon fiber', at: 'body' },
       { label: 'Engines', value: 'Nine', at: 'engine' },
     ],
     after: [
       { label: 'One engine', value: 'Flew again in 2023', at: 'one' },
       { label: 'Booster', value: 'Recovered, not reflown', at: 'booster' },
     ],
+    source: 'Space.com, \u201cRocket Lab launches booster with preflown engine for 1st time\u201d (Aug 2023).',
   },
 
   newglenn: {
@@ -172,6 +220,7 @@ export const content = {
       { label: 'Same booster', value: 'Flew again in 2026', at: 'booster' },
       { label: 'Landing ship', value: '600 km offshore', at: 'ship' },
     ],
+    source: 'Space.com, \u201cBlue Origin reuses huge New Glenn rocket for 1st time\u201d (Apr 2026). Wikipedia, \u201cNew Glenn.\u201d',
     height: '98 m',
   },
 
@@ -190,9 +239,10 @@ export const content = {
       { label: 'Net', value: 'Steel cables', at: 'net' },
       { label: 'Booster, caught', value: 'Not yet reflown', at: 'booster' },
     ],
+    source: 'Astronomy, \u201cChina catches its first reusable booster\u201d (2026). Checked December 2026.',
   },
 
-  chapter4: { kind: 'chapter', number: '4', title: ['The New', 'Normal'] },
+  chapter4: { kind: 'chapter', number: '5', title: ['The New', 'Normal'] },
 
   falcon: {
     kind: 'example',
@@ -209,7 +259,26 @@ export const content = {
       { label: 'Each loop', value: 'One flight', at: 'loop' },
       { label: 'One booster', value: '37 flights', at: 'booster' },
     ],
+    source: 'Wikipedia, \u201cList of Falcon 9 first-stage boosters.\u201d Checked December 2026.',
     height: '70 m',
+  },
+
+  uses: {
+    kind: 'example',
+    name: ['What it', 'carries'],
+    year: 'Today',
+    reach: 'Falcon 9',
+    sentence: 'Reused boosters launch satellites, crews and cargo, at far lower prices.',
+    callouts: [
+      { label: 'Satellites', value: 'Internet from orbit', at: 'satellite' },
+      { label: 'Crews, since 2021', value: 'Ride reused boosters', at: 'crew' },
+      { label: 'Cargo', value: 'Space station supplies', at: 'cargo' },
+    ],
+    after: [
+      { label: 'Space Shuttle, per kg', value: '$54,500', at: 'shuttle' },
+      { label: 'Falcon 9, per kg', value: '$2,720', at: 'falcon' },
+    ],
+    source: 'Jones, NASA Ames, ICES-2018-81: cost to low Earth orbit. Reuse is one reason for the drop, not the only one.',
   },
 
   starship: {
@@ -223,13 +292,14 @@ export const content = {
       { label: 'Booster', value: '33 engines', at: 'booster' },
     ],
     after: [
-      { label: 'Ship', value: 'Caught 22 December', at: 'ship' },
-      { label: 'Booster', value: 'Caught 21 December', at: 'booster' },
+      { label: 'Ship', value: 'Caught Dec 22', at: 'ship' },
+      { label: 'Booster', value: 'Caught Dec 21', at: 'booster' },
     ],
+    source: 'ABC News, \u201cSpaceX completes historic \u2018double catch\u2019\u201d (Dec 2026).',
     height: '124 m',
   },
 
-  chapter5: { kind: 'chapter', number: '5', title: ['What\u2019s Next'] },
+  chapter5: { kind: 'chapter', number: '6', title: ['What\u2019s Next'] },
 
   future: {
     kind: 'example',
@@ -242,11 +312,29 @@ export const content = {
       { label: 'Mars', value: 'No date yet', at: 'mars' },
       { label: 'Moon, with crew', value: 'Landing planned 2028', at: 'moon' },
     ],
+    source: 'NASA, Artemis IV plan (2026). Distances and sizes not to scale.',
+  },
+
+  ahead: {
+    kind: 'example',
+    name: ['The road', 'ahead'],
+    year: '',
+    reach: '',
+    sentence: 'Two steps are planned. Two are our predictions.',
+    callouts: [],
+    after: [],
+    steps: [
+      { label: 'Prediction: after that', value: 'Reused ships reach Mars', at: 'mars' },
+      { label: 'Prediction: 2030s', value: 'Whole rockets refly routinely', at: 'reuse' },
+      { label: 'Planned: 2028', value: 'Crew lands on the Moon', at: 'moon' },
+      { label: 'Planned: 2027', value: 'Starships refuel in orbit', at: 'refuel' },
+    ],
+    source: 'NASA schedule for Artemis IV and the Starship propellant transfer test (Oct 2026). Dates may slip.',
   },
 
   finale: {
     kind: 'finale',
-    first: { name: 'True size', sentence: 'Every craft in this story, side by side at one scale.' },
+    first: { name: 'True size', sentence: 'Every real craft in this story, side by side at one scale.' },
     then: { name: 'Home again', sentence: 'Four landed on their legs. Two were caught. All came back upright.' },
     names: [
       { text: 'SpaceShipOne', at: 'spaceshipone' },
@@ -264,8 +352,8 @@ export const content = {
   closing: {
     kind: 'closing',
     lines: ['Fly', 'Again'],
-    sources: 'NASA, ESA, Blue Origin, Spaceflight Now, SpaceNews, The Space Review, Space.com, Scientific American, Astronomy, and Wikipedia\u2019s page on each vehicle. Checked December 2026.',
-    credits: 'Space Shuttle model and photographs of Earth, the Moon and Mars: NASA. All other rockets modelled for this film from published dimensions. Typeface: Geist. NASA does not endorse this film.',
+    sources: 'Listed on each scene. Also NASA, ESA, Blue Origin, Spaceflight Now, SpaceNews, The Space Review, Space.com, Scientific American, Astronomy, and Wikipedia\u2019s page on each vehicle. Checked December 2026.',
+    credits: 'Space Shuttle model and photographs of Earth, the Moon and Mars: NASA. All other rockets modeled for this film from published dimensions. Typeface: Geist. NASA does not endorse this film.',
   },
 } satisfies Record<string, Copy>;
 

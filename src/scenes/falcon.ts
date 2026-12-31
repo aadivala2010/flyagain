@@ -64,6 +64,8 @@ export function falconScene(start: number): Example {
       : { from: (u, o) => { ringAt(0, u, o); }, homeAt: 0.5, width: 1.5, opacity: ramp(2.5, 2.6, t) }),
     setSmoke: (d) => { blast.density = pad.smoke.density = Math.max(0.6, d); wet.on = d > 0.4; },
     update(t) {
+      if (b.root.parent !== group) group.add(b.root); // the first chapter borrows it
+      b.part.booster.fade.value = 1;
       reveal(b, t);
       f.at(t, at);
       stand(b, 'booster', at, f.lean(t, 0.42), 0.5);
