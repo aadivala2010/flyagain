@@ -72,6 +72,33 @@ export function satellite(): THREE.Group {
   return k.build();
 }
 
+/** The same kind of satellite packed flat for launch, only bigger: Starship's are about 7 m long. It leaves the ship along +x. */
+export function folded(): THREE.Group {
+  const m = mats(), k = new Kit(), cells = solar('quiet-cells', [44, 76, 160], 0.45, '#aab4c8'), tile = solar('quiet-antenna', [196, 200, 206], 0.1, '#84898f');
+  k.add(m.quietWhite, box(3.5, 0.16, 7.1)); k.add(m.quietMetal, box(3.6, 0.07, 7.2, 0, 0.1), box(3.6, 0.07, 7.2, 0, -0.1));
+  for (const s of [1, -1]) { // each wing is a stack of panels, strapped down
+    for (let i = 0; i < 5; i++) k.add(i % 2 ? m.quietDark : m.quietWhite, box(3.1 - i * 0.03, 0.055, 2.5, 0, 0.17 + i * 0.065, s * 2.05));
+    k.add(cells, pane(2.86, 2.34, 0.42).rotateX(-Math.PI / 2).translate(0, 0.462, s * 2.05));
+    k.add(m.quietWhite, box(3.3, 0.06, 0.16, 0, 0.5, s * 1.4), box(3.3, 0.06, 0.16, 0, 0.5, s * 2.7));
+    for (const x of [-0.85, 0.85]) for (const z of [0.95, 2.6]) { k.add(m.quietWhite, box(1.6, 0.1, 1.55, x, -0.18, s * z)); k.add(tile, pane(1.5, 1.45, 0.16).rotateX(Math.PI / 2).translate(x, -0.235, s * z)); }
+  }
+  k.add(m.quietWhite, box(3.3, 0.05, 1.4, 0, 0.13, 0)); k.add(m.quietDark, box(1.3, 0.3, 1.1, -0.6, 0.27, 0), box(0.7, 0.22, 0.8, 0.9, 0.23, 0)); k.add(m.quietMetal, place(new THREE.CapsuleGeometry(0.2, 0.8, 8, 20), 0.35, 0.34, 0, Math.PI / 2));
+  for (const x of [-1.7, 1.7]) for (const z of [-3.4, 3.4]) k.add(m.quietMetal, box(0.22, 0.5, 0.22, x, 0.1, z));
+  return k.build();
+}
+
+/** The slot in Starship's side that satellites slide out of, for its 4.5 m hull. Faces +x, middle at y = 0, door slid up. */
+export function slot(): THREE.Group {
+  const m = mats(), k = new Kit(), half = 0.98, F = Math.PI / 2;
+  const bent = (pts: [number, number][], h = half) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 72, F - h, h * 2);
+  k.add(m.quietSoot, bent([[4.8, -0.75], [4.8, 0.75]]));
+  k.add(m.quietMetal, bent([[4.45, -1.2], [4.95, -1.1], [4.95, -0.72], [4.7, -0.72]], half + 0.04), bent([[4.7, 0.72], [4.95, 0.72], [4.95, 1.1], [4.45, 1.2]], half + 0.04));
+  for (const a of [-half - 0.02, half + 0.02]) k.add(m.quietMetal, block(4.5, 0, a, 0.46, 2.3, 0.34, 0.05));
+  k.add(m.metal, bent([[4.5, 1.3], [4.84, 1.35], [4.84, 2.85], [4.5, 2.9]])); // the door itself
+  for (const a of [-half + 0.1, half - 0.1]) k.add(m.quietDark, block(4.5, 1.7, a, 0.5, 2.9, 0.2, 0.04)); // its rails
+  return k.build();
+}
+
 /** Crew capsule on its trunk: 8.1 m tall, 4 m across. Two windows face +z, the side hatch faces +x. */
 export function capsule(): THREE.Group {
   const m = mats(), k = new Kit(), F = Math.PI / 2, TRUNK = 3.6, GLASS = [F - 0.26, F + 0.26, -F - 0.26, -F + 0.26];

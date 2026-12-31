@@ -30,7 +30,7 @@ const ORDER: SceneId[] = [
   'chapter1', 'problem', 'howto',
   'chapter2', 'shuttle', 'dcx',
   'chapter3', 'spaceshipone', 'newshepard', 'electron', 'newglenn', 'longmarch',
-  'chapter4', 'falcon', 'uses', 'starship',
+  'chapter4', 'falcon', 'uses', 'starship', 'jobs',
   'chapter5', 'future', 'ahead',
   'finale',
   'closing',
@@ -56,7 +56,7 @@ export const filmLength = cursor;
 const SLOW = 2.5;
 /** The flights: from one still zone to the next. The opening's launch runs into the first chapter. */
 const flights = film.flatMap((s, i): [number, number][] => {
-  if (s.id === 'uses') return []; // nothing flies there
+  if (s.id === 'uses' || s.id === 'jobs') return []; // no launch or landing to slow down
   const h = content[s.id].kind === 'opening' ? [...s.holds, ...film[i + 1].holds] : s.holds;
   return h.slice(1).map(([a], k) => [h[k][1], a]);
 });

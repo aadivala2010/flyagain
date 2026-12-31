@@ -21,12 +21,13 @@ export const SITE = {
   falcon: new THREE.Vector3(2380, 420, 0),
   uses: new THREE.Vector3(2545, 420, 0),
   starship: new THREE.Vector3(2715, 420, 0),
-  chapter5: new THREE.Vector3(2905, 430, 0),
-  future: new THREE.Vector3(3070, 420, 0),
-  ahead: new THREE.Vector3(3230, 420, 0),
+  jobs: new THREE.Vector3(2890, 420, 0),
+  chapter5: new THREE.Vector3(3070, 430, 0),
+  future: new THREE.Vector3(3235, 420, 0),
+  ahead: new THREE.Vector3(3395, 420, 0),
   /** Middle of the line-up, on the ground. */
-  finale: new THREE.Vector3(3526, 380, 0),
-  closing: new THREE.Vector3(3820, 150, 0),
+  finale: new THREE.Vector3(3691, 380, 0),
+  closing: new THREE.Vector3(3985, 150, 0),
 };
 export const SEA = 348;
 

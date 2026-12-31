@@ -299,6 +299,25 @@ export const content = {
     height: '124 m',
   },
 
+  jobs: {
+    kind: 'example',
+    name: ['What it', 'does'],
+    year: 'Now and next',
+    reach: 'Starship',
+    sentence: 'It already launches Starlink satellites. Moon and Mars landings are still plans.',
+    callouts: [
+      { label: 'Starlink, internet from space', value: '10 times the old capacity', at: 'open' },
+      { label: 'First load, Sept 2026', value: '26 satellites', at: 'packed' },
+      { label: 'Slot in the side', value: 'Slides them out', at: 'slot' },
+    ],
+    after: [
+      { label: 'Mars', value: 'No crew at first', at: 'mars' },
+      { label: 'Moon version, called HLS', value: 'Built to land astronauts', at: 'hls' },
+      { label: 'Elevator', value: 'Carries crew 35 m down', at: 'lift' },
+    ],
+    source: 'Light Reading (Sept 2026). NASA and its Inspector General (2026). The Sun Daily (Dec 2026). NASA also funds a Blue Origin lander.',
+  },
+
   chapter5: { kind: 'chapter', number: '6', title: ['What\u2019s Next'] },
 
   future: {

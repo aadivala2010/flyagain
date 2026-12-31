@@ -8,7 +8,7 @@ import { Sketch, type Pt } from '../engine/sketch';
 import { span } from '../film';
 import { mats, type Built } from '../models/craft';
 import { Kit } from '../models/kit';
-import { astronaut, horizon, lander } from '../models/lander';
+import { GLOBE as R, LOW, astronaut, lander, marsTop, moonTop } from '../models/lander';
 import { EARLY, V, lights, still, xyz, type Example } from './flight';
 import { Globe } from './future';
 import { SITE } from './world';
@@ -17,12 +17,12 @@ const LENGTH = span('ahead').length;
 /** The stops on the road, bottom to top. Each has a small scene beside it, `ACROSS` to the right. */
 const STOPS: Record<string, Pt> = { refuel: [-40, -36], moon: [-35, -12], reuse: [-32, 12], mars: [-31, 36] };
 const ACROSS = 20, LABEL = 41;
-/** Radius of each world, how far below its stop the ground is, and how much of the globe shows (1 = none). */
-const R = 30, GROUND = -7, LOW = 0.88;
+/** How far below its stop the ground is. */
+const GROUND = -7;
 const PLANNED = ['refuel', 'moon'];
 
 /** A copy of a rocket from its own scene, without its flames and drawing lines. */
-function copy(b: Built, piece: string) {
+export function copy(b: Built, piece: string) {
   const g = b.get(piece).clone(), extra: THREE.Object3D[] = [];
   g.position.set(0, 0, 0); g.quaternion.identity();
   g.traverse((o) => { if (((o as THREE.Mesh).material as THREE.Material)?.type === 'ShaderMaterial') extra.push(o); });
@@ -56,7 +56,7 @@ export function aheadScene(start: number, made: Partial<Record<SceneId, Example>
 
   // A lander on the Moon with its crew outside
   const land = (g: THREE.Object3D, o: THREE.Mesh, tip = 0) => { o.position.y = GROUND - R; o.rotation.x = tip; g.add(o); };
-  land(moon, horizon(R, `${base}textures/moon.webp`, (n) => [0.5 + n.x * 0.42, 0.52 - n.z * 0.42], [[-8, 7, 2.4], [8.6, 5, 1.7], [4.4, 9.5, 2.6], [-3.4, 10.6, 1.5], [-10.6, 1, 1.3], [10.8, -1, 1.6], [-5.4, 4.4, 0.8], [6.6, 2.4, 0.7], [0.6, 8, 0.9], [-12, 5, 1]], [1.05, 1.05, 1.05], 0.34, LOW));
+  land(moon, moonTop());
   set(moon, lander(), -1, GROUND - 0.45, 1.5, [0, 0.4, 0]);
   for (const [x, z, a] of [[5.4, 2.6, -0.5], [7.4, 1.6, -1.1]]) { const p = astronaut(); set(moon, p, x, GROUND - 0.95, 1.5, [0, a, 0]); p.position.z = z; }
 
@@ -68,7 +68,7 @@ export function aheadScene(start: number, made: Partial<Record<SceneId, Example>
   const loops = new Loops(LOOPS, (i, u, o) => { const a = u * Math.PI * 2, r = 5 + i * 1.05; o.set(foot.x - r * 1.12 * Math.sin(a), foot.y + r * (1 - Math.cos(a)), foot.z - 2); }, { width: 1.7, dashFrom: 0, fade: 0.35 });
 
   // A ship coming down on Mars
-  land(mars, horizon(R, `${base}textures/mars.webp`, (n) => [0.3 + Math.atan2(n.x, n.y) / (2 * Math.PI), 0.47 - Math.asin(n.z) / Math.PI], [[-7.6, 6, 1.5], [6.5, 8, 2], [9.6, 3, 1.1], [-3, 9.4, 1.1], [-11, 2, 0.9], [3.6, 4.6, 0.6]], [2.7, 1.75, 1.3], 0.5, LOW), 0.2); // tipped towards us, because we look up at it
+  land(mars, marsTop(), 0.2); // tipped towards us, because we look up at it
   const ship = copy(starship, 'upper'), HULL = 0.29, down = new THREE.Group();
   ship.position.y = -72.4; down.add(ship);
   set(mars, down, 0, GROUND + 3, HULL, [0, 0.2 + Math.PI, 0]);

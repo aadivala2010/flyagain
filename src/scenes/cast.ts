@@ -7,6 +7,7 @@ import { fictionScene } from './fiction';
 import type { Example } from './flight';
 import { futureScene } from './future';
 import { howtoScene } from './howto';
+import { jobsScene } from './jobs';
 import { newShepardScene } from './newshepard';
 import { longMarchScene, newGlennScene } from './ships';
 import { spaceShipOneScene } from './spaceshipone';
@@ -26,6 +27,7 @@ export const cast: [SceneId, (start: number, made: Partial<Record<SceneId, Examp
   ['falcon', falconScene],
   ['uses', usesScene],
   ['starship', starshipScene],
+  ['jobs', jobsScene],
   ['future', futureScene],
   ['ahead', aheadScene],
 ];
